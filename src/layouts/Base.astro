@@ -115,6 +115,7 @@ const graph = [org, site, ...jsonLd];
     <script type="application/ld+json" set:html={JSON.stringify(graph)} />
   </head>
   <body>
+    <div class="scroll-prog" aria-hidden="true"><span data-scroll-prog></span></div>
     <a class="skip" href="#main">{t(lang, 'skip')}</a>
     <Header lang={lang} path={path} alt={alt} />
     <main id="main">

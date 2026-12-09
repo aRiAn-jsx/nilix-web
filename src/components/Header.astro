@@ -12,7 +12,7 @@ const active = (p: string) => path === p || (p !== '/' && path.startsWith(p + '/
 <header class="hdr" id="hdr">
   <div class="wrap hdr-row">
     <a class="logo" href={href(lang, '/')} aria-label={lang === 'fa' ? 'نیلیکس، صفحه‌ی اصلی' : 'nilix home'}>
-      <img src="/favicon.svg" alt="" width="40" height="40" />
+      <img src="/assets/aistudio/logonilix_c6d1a922.webp" alt="" width="40" height="40" />
       <span>{lang === 'fa' ? 'نیلیکس' : 'nilix'}</span>
     </a>
     <nav class="hdr-pill glass" aria-label={lang === 'fa' ? 'منوی اصلی' : 'Main'}>
@@ -30,19 +30,61 @@ const active = (p: string) => path === p || (p !== '/' && path.startsWith(p + '/
   </div>
 </header>
 
-<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label={t(lang, 'menu')}>
+<div class="drawer" id="drawer" data-scene="ink" role="dialog" aria-modal="true" aria-label={t(lang, 'menu')}>
   <div class="drawer-top">
-    <a class="logo" style="color:#fff" href={href(lang, '/')}><img src="/favicon.svg" alt="" width="40" height="40" /><span>{lang === 'fa' ? 'نیلیکس' : 'nilix'}</span></a>
+    <a class="logo" style="color:#fff" href={href(lang, '/')}><img src="/assets/aistudio/logonilix_c6d1a922.webp" alt="" width="40" height="40" /><span>{lang === 'fa' ? 'نیلیکس' : 'nilix'}</span></a>
     <button class="burger" style="display:grid;background:rgba(255,255,255,.1);color:#fff" type="button" aria-label={t(lang, 'close')} data-drawer-close>
       <Icon name="x" />
     </button>
   </div>
-  {NAV.map((n) => <a class="big" href={href(lang, n.path)}>{n[lang]}</a>)}
-  <a class="big" href={href(lang, '/about')}>{lang === 'fa' ? 'درباره ما' : 'About'}</a>
-  <a class="big" href={href(lang, '/contact')}>{lang === 'fa' ? 'تماس با ما' : 'Contact'}</a>
-  <a class="big" href={switchTo} hreflang={other} lang={other}>{t(lang, 'langSwitch')}</a>
-  <a class="btn" href={href(lang, '/download')}><Icon name="download" />{t(lang, 'download')}</a>
+  <nav class="drawer-nav" aria-label={t(lang, 'menu')}>
+    {NAV.map((n) => (
+      <a class="big" href={href(lang, n.path)} aria-current={active(n.path) ? 'page' : undefined}>
+        <span>{n[lang]}</span>
+        <Icon name="arrow" size={18} class="flip" />
+      </a>
+    ))}
+    <a class="big" href={href(lang, '/about')} aria-current={active('/about') ? 'page' : undefined}>
+      <span>{lang === 'fa' ? 'درباره ما' : 'About'}</span>
+      <Icon name="arrow" size={18} class="flip" />
+    </a>
+    <a class="big" href={href(lang, '/contact')} aria-current={active('/contact') ? 'page' : undefined}>
+      <span>{lang === 'fa' ? 'تماس با ما' : 'Contact'}</span>
+      <Icon name="arrow" size={18} class="flip" />
+    </a>
+    <a class="big" href={switchTo} hreflang={other} lang={other}>
+      <span>{t(lang, 'langSwitch')}</span>
+      <Icon name="globe" size={18} />
+    </a>
+  </nav>
+  <div class="drawer-foot">
+    <a class="btn" href={href(lang, '/download')}><Icon name="download" />{t(lang, 'download')}</a>
+    <a class="btn btn-ghost" href={SITE.webApp} rel="noopener"><Icon name="browser" />{t(lang, 'openApp')}</a>
+  </div>
 </div>
+
+<nav class="mbar" aria-label={lang === 'fa' ? 'نوار دسترسی سریع موبایل' : 'Mobile quick navigation'}>
+  <a class="mbar-item" href={href(lang, '/')} aria-current={path === '/' ? 'page' : undefined}>
+    <Icon name="home" size={19} />
+    <span>{lang === 'fa' ? 'خانه' : 'Home'}</span>
+  </a>
+  <a class="mbar-item" href={href(lang, '/features')} aria-current={active('/features') ? 'page' : undefined}>
+    <Icon name="layers" size={19} />
+    <span>{lang === 'fa' ? 'قابلیت‌ها' : 'Features'}</span>
+  </a>
+  <a class="mbar-item mbar-cta" href={SITE.webApp} rel="noopener">
+    <Icon name="browser" size={18} />
+    <span>{lang === 'fa' ? 'وب‌اپ' : 'Web app'}</span>
+  </a>
+  <a class="mbar-item" href={href(lang, '/how-it-works')} aria-current={active('/how-it-works') ? 'page' : undefined}>
+    <Icon name="truck" size={19} />
+    <span>{lang === 'fa' ? 'روند کار' : 'Flow'}</span>
+  </a>
+  <button class="mbar-item" type="button" aria-label={t(lang, 'menu')} aria-expanded="false" aria-controls="drawer" data-drawer-open>
+    <Icon name="menu" size={19} />
+    <span>{lang === 'fa' ? 'منو' : 'Menu'}</span>
+  </button>
+</nav>
 
 <script>
   const hdr = document.getElementById('hdr')!;
@@ -51,15 +93,17 @@ const active = (p: string) => path === p || (p !== '/' && path.startsWith(p + '/
   onScroll();
 
   const drawer = document.getElementById('drawer')!;
-  const opener = document.querySelector<HTMLButtonElement>('[data-drawer-open]')!;
-  const setOpen = (open: boolean) => {
+  const openers = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-drawer-open]'));
+  let lastOpener: HTMLButtonElement | null = openers[0] ?? null;
+  const setOpen = (open: boolean, trigger?: HTMLButtonElement) => {
+    if (trigger) lastOpener = trigger;
     drawer.classList.toggle('open', open);
-    opener.setAttribute('aria-expanded', String(open));
+    openers.forEach((btn) => btn.setAttribute('aria-expanded', String(open)));
     document.documentElement.style.overflow = open ? 'hidden' : '';
     if (open) drawer.querySelector<HTMLElement>('[data-drawer-close]')?.focus();
-    else opener.focus();
+    else lastOpener?.focus();
   };
-  opener.addEventListener('click', () => setOpen(true));
+  openers.forEach((btn) => btn.addEventListener('click', () => setOpen(true, btn)));
   drawer.querySelector('[data-drawer-close]')?.addEventListener('click', () => setOpen(false));
   drawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && drawer.classList.contains('open')) setOpen(false); });

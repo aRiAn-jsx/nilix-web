@@ -54,7 +54,7 @@ export const FOOTER = [
     links: [
       { path: '/docs', fa: 'مستندات API', en: 'API reference' },
       { path: '/integrations', fa: 'یکپارچه‌سازی', en: 'Integrations' },
-      { path: '/docs#webhooks', fa: 'وبهوک‌ها', en: 'Webhooks' },
+      { path: '/docs#webhooks', fa: 'web hook', en: 'Webhooks' },
       { path: '/docs#files', fa: 'ورود و خروج با اکسل', en: 'Excel import & export' },
     ],
   },

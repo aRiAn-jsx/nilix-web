@@ -11,7 +11,7 @@ const { lang } = Astro.props;
 const fa = lang === 'fa';
 const title = fa ? 'اتصال نیلیکس به نرم‌افزار انبار، حسابداری و CRM' : 'Connect nilix to warehouse, accounting and CRM software';
 const description = fa
-  ? 'کالا، موجودی، سفارش، فاکتور و مشتری را بین نیلیکس و نرم‌افزار انبارداری، حسابداری و CRM جابه‌جا کنید؛ با اکسل و CSV، API یا وبهوک، در هر دو جهت.'
+  ? 'کالا، موجودی، سفارش، فاکتور و مشتری را بین نیلیکس و نرم‌افزار انبارداری، حسابداری و CRM جابه‌جا کنید؛ با اکسل و CSV، API یا web hook، در هر دو جهت.'
   : 'Move products, stock, orders, invoices and customers between nilix and your warehouse, accounting and CRM software — via Excel and CSV, API or webhooks, in both directions.';
 
 const ways = [
@@ -31,7 +31,7 @@ const ways = [
   },
   {
     icon: 'webhook', tone: '#a78bfa',
-    t: { fa: 'وبهوک', en: 'Webhooks' },
+    t: { fa: 'web hook', en: 'Webhooks' },
     tag: { fa: 'لحظه‌ای', en: 'Real time' },
     d: { fa: 'به‌محض ثبت، تأیید یا تحویل سفارش، نیلیکس به آدرس سیستم شما خبر می‌دهد تا بدون پرس‌وجوی مداوم واکنش نشان دهد.', en: 'The moment an order is placed, confirmed or delivered, nilix calls your system so it can react without polling.' },
     pts: { fa: ['امضای HMAC برای اطمینان از فرستنده', 'تلاش دوباره‌ی خودکار در صورت خطا', 'رویدادهای سفارش، فاکتور، موجودی و مشتری'], en: ['HMAC signatures to verify the sender', 'Automatic retries on failure', 'Order, invoice, stock and customer events'] },
@@ -115,7 +115,7 @@ const flows = [
         <li><b>{fa ? 'درخواست دسترسی' : 'Request access'}</b><span>{fa ? 'از فرم تماس یا پنل شرکت پخش کلید API بگیرید.' : 'Ask for an API key through the contact form or your distributor panel.'}</span></li>
         <li><b>{fa ? 'محیط آزمایشی' : 'Sandbox'}</b><span>{fa ? 'اتصال را با داده‌ی آزمایشی امتحان کنید؛ هیچ سفارش واقعی ثبت نمی‌شود.' : 'Try the connection with test data; no real orders are created.'}</span></li>
         <li><b>{fa ? 'نگاشت داده' : 'Map your data'}</b><span>{fa ? 'کد کالا، انبار و مشتری را با شناسه‌ی خارجی به سیستم خودتان گره بزنید.' : 'Tie product, warehouse and customer codes to your own system with external IDs.'}</span></li>
-        <li><b>{fa ? 'روشن کردن' : 'Go live'}</b><span>{fa ? 'کلید اصلی را فعال کنید و وبهوک‌ها را ثبت کنید.' : 'Switch to the live key and register your webhooks.'}</span></li>
+        <li><b>{fa ? 'روشن کردن' : 'Go live'}</b><span>{fa ? 'کلید اصلی را فعال کنید و web hook را ثبت کنید.' : 'Switch to the live key and register your webhooks.'}</span></li>
       </ol>
     </div>
   </section>

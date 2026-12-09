@@ -1,15 +1,21 @@
 ---
 /**
- * App screens for the phone frames, drawn in HTML from the app's own layout:
- * sharp at any size, in the page's language, no demo data or test accounts on show.
+ * App screens for the phone frames:
+ * - On Persian (fa), uses authentic real Nilix mobile screenshots for the Home/Marketplace
+ *   and all user role panels (Buyer/Store, Distributor/Vendor, Driver/Fleet), framed with
+ *   a proportional iOS status bar clearing the Dynamic Island and a subtle home indicator.
+ * - On English (en) and secondary screens (invoice, books, admin, delivered, cart, product),
+ *   renders crisp HTML mockups localized to the page language.
  */
 import Icon from './Icon.astro';
 import { type Lang, num } from '../i18n/ui';
+import { getRealScreenAsset } from '../lib/showcase';
 
-export type ScreenKind = 'home' | 'product' | 'cart' | 'vendor' | 'invoice' | 'driver' | 'delivered' | 'books' | 'admin';
+export type ScreenKind = 'home' | 'store' | 'product' | 'cart' | 'vendor' | 'invoice' | 'driver' | 'delivered' | 'books' | 'admin';
 interface Props { kind: ScreenKind; lang: Lang; eager?: boolean }
-const { kind, lang } = Astro.props;
+const { kind, lang, eager = false } = Astro.props;
 const fa = lang === 'fa';
+const realAsset = getRealScreenAsset(kind, lang);
 const n = (v: number | string) => num(lang, v);
 const money = (v: number) => (fa ? `${n(v.toLocaleString('en-US'))}` : v.toLocaleString('en-US'));
 const T = fa ? 'تومان' : 'Toman';
@@ -40,12 +46,29 @@ const nav = (active: number) => [
   { i: 'users', l: fa ? 'حساب' : 'Account' },
 ].map((x, idx) => ({ ...x, on: idx === active }));
 ---
+{realAsset ? (
+  <div class="mock real" data-real-screen={kind}>
+    <div class="m-sb-real" aria-hidden="true">
+      <span class="ltr">9:41</span>
+      <span class="m-sb-r"><i></i><i></i><i></i><b></b></span>
+    </div>
+    <div class:list={['m-shot', realAsset.trimBottom && 'trim-b']}>
+      <img
+        src={realAsset.src}
+        alt={realAsset.alt}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+      />
+    </div>
+    <div class="m-home-bar" aria-hidden="true"><span></span></div>
+  </div>
+) : (
 <div class:list={['mock', (kind === 'driver' || kind === 'admin') && 'dark']}>
   <div class="m-sb" aria-hidden="true"><span class="ltr">9:41</span><span class="m-sb-r"><i></i><i></i><i></i><b></b></span></div>
 
   {kind === 'home' && (<>
     <div class="m-top">
-      <span class="m-logo"><img src="/favicon.svg" alt="" />{fa ? 'نیلیکس' : 'nilix'}</span>
+      <span class="m-logo"><img src="/assets/aistudio/logonilix_c6d1a922.webp" alt="" />{fa ? 'نیلیکس' : 'nilix'}</span>
       <span style="display:flex;gap:6px"><span class="m-ico"><Icon name="bell" /></span><span class="m-ico"><Icon name="menu" /></span></span>
     </div>
     <div class="m-hero">
@@ -69,6 +92,35 @@ const nav = (active: number) => [
       ))}
     </div>
     <div class="m-nav">{nav(0).map((x) => x.fab ? <span class="m-fab"><Icon name={x.i} /></span> : <span>{x.on ? <b><Icon name={x.i} /></b> : <Icon name={x.i} />}{x.on ? <b>{x.l}</b> : x.l}</span>)}</div>
+  </>)}
+
+  {kind === 'store' && (<>
+    <div class="m-top">
+      <span class="m-logo"><img src="/assets/aistudio/logonilix_c6d1a922.webp" alt="" />{fa ? 'نیلیکس' : 'nilix'}</span>
+      <span class="m-pill">{fa ? 'پنل خریدار' : 'Buyer'}</span>
+    </div>
+    <div class="m-card" style="display:grid;gap:8px">
+      <div class="m-row">
+        <span><span class="m-b" style="font-size:12px">{fa ? 'سوپرمارکت آفتاب' : 'Aftab Market'}</span><br /><span class="m-mut">{fa ? 'خریدار تأییدشده · تهران' : 'Verified buyer · Tehran'}</span></span>
+        <span class="m-tag t-ok">{fa ? 'فعال' : 'Active'}</span>
+      </div>
+      <div class="m-grid">
+        <div class="m-btn" style="padding:6px;font-size:9.5px">{fa ? 'سفارش جدید' : 'New order'}</div>
+        <div class="m-btn alt" style="padding:6px;font-size:9.5px">{fa ? 'اسکن بارکد' : 'Scan barcode'}</div>
+      </div>
+    </div>
+    <div class="m-grid">
+      <div class="m-card"><div class="m-mut">{fa ? 'سفارش‌های جاری' : 'Active orders'}</div><div class="m-b" style="font-size:13px;margin-top:2px">{fa ? `${n(1)} سفارش` : '1 order'}</div></div>
+      <div class="m-card"><div class="m-mut">{fa ? 'در مسیر تحویل' : 'In transit'}</div><div class="m-b" style="font-size:13px;margin-top:2px">{fa ? `${n(1)} سفارش` : '1 order'}</div></div>
+      <div class="m-card"><div class="m-mut">{fa ? 'قابل پرداخت' : 'Payable'}</div><div class="m-b" style="font-size:11px;margin-top:2px;color:#d0051f">{fa ? '۱/۲ میلیون' : '1.2M Toman'}</div></div>
+      <div class="m-card"><div class="m-mut">{fa ? 'تسویه‌شده' : 'Settled'}</div><div class="m-b" style="font-size:11px;margin-top:2px;color:#17864b">{fa ? '۱/۸ میلیون' : '1.8M Toman'}</div></div>
+    </div>
+    <div class="m-card" style="display:grid;gap:6px">
+      <div class="m-row"><span class="m-b ltr" style="font-size:10.5px">NLX-1405-992093</span><span class="m-tag t-red">{fa ? 'در مسیر تحویل' : 'In transit'}</span></div>
+      <div class="m-mut">{fa ? 'پخش ایلیا · ۶ کارتن' : 'Ilia Distribution · 6 cartons'}</div>
+      <div class="m-bar"><i style="width:78%"></i></div>
+    </div>
+    <div class="m-nav">{nav(3).map((x) => x.fab ? <span class="m-fab"><Icon name={x.i} /></span> : <span>{x.on ? <b><Icon name={x.i} /></b> : <Icon name={x.i} />}{x.on ? <b>{x.l}</b> : x.l}</span>)}</div>
   </>)}
 
   {kind === 'product' && (<>
@@ -222,6 +274,7 @@ const nav = (active: number) => [
     <div class="m-card"><div class="m-row"><span class="m-mut">{fa ? 'سلامت سامانه' : 'System health'}</span><span class="m-tag t-ok">{fa ? 'پایدار' : 'Stable'}</span></div><div class="m-bar" style="margin-top:8px"><i style="width:96%"></i></div></div>
   </>)}
 </div>
+)}
 
 <style is:global>
   .mock .m-sb { position: absolute; inset: 0 0 auto; height: 40px; padding: 14px 22px 0; display: flex; justify-content: space-between; font-size: 10px; font-weight: 800; width: auto !important; }
@@ -231,4 +284,66 @@ const nav = (active: number) => [
   .mock .m-sb-r b { width: 18px; height: 9px; border-radius: 3px; box-shadow: inset 0 0 0 1.5px currentColor; margin-inline-start: 4px; position: relative; }
   .mock .m-sb-r b::after { content: ''; position: absolute; inset: 2px 5px 2px 2px; background: currentColor; border-radius: 1px; }
   html[dir='ltr'] .mock .flip-back { scale: -1 1; }
+
+  /* Real Nilix app screenshot framing */
+  .mock.real {
+    padding: 0;
+    gap: 0;
+    background: #f5f6f8;
+    color: #0b0b0e;
+    display: flex;
+    flex-direction: column;
+  }
+  .mock.real .m-sb-real {
+    flex: none;
+    height: calc(var(--w, 300px) * 0.128);
+    padding: calc(var(--w, 300px) * 0.038) calc(var(--w, 300px) * 0.072) 0;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: calc(var(--w, 300px) * 0.033);
+    font-weight: 800;
+    line-height: 1;
+    color: #0b0b0e;
+    position: relative;
+    z-index: 2;
+  }
+  .mock.real .m-sb-r { gap: calc(var(--w, 300px) * 0.006); }
+  .mock.real .m-sb-r i { width: calc(var(--w, 300px) * 0.01); }
+  .mock.real .m-sb-r i:nth-child(1) { height: calc(var(--w, 300px) * 0.013); }
+  .mock.real .m-sb-r i:nth-child(2) { height: calc(var(--w, 300px) * 0.02); }
+  .mock.real .m-sb-r i:nth-child(3) { height: calc(var(--w, 300px) * 0.026); }
+  .mock.real .m-sb-r b { width: calc(var(--w, 300px) * 0.056); height: calc(var(--w, 300px) * 0.028); border-radius: 3px; }
+  .mock.real .m-shot {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    background: #f5f6f8;
+    display: flex;
+    align-items: flex-start;
+  }
+  .mock.real .m-shot img {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+    pointer-events: none;
+  }
+  .mock.real .m-shot.trim-b img {
+    clip-path: inset(0 0 1.4% 0);
+  }
+  .mock.real .m-home-bar {
+    flex: none;
+    height: calc(var(--w, 300px) * 0.062);
+    background: #f5f6f8;
+    display: grid;
+    place-items: center;
+  }
+  .mock.real .m-home-bar span {
+    width: 34%;
+    height: max(3px, calc(var(--w, 300px) * 0.013));
+    border-radius: 99px;
+    background: rgba(11, 11, 14, 0.22);
+  }
 </style>

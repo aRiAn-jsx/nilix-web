@@ -1,8 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import Phone from '../components/Phone.astro';
-import Screen from '../components/Screen.astro';
+import AppShowcase from '../components/AppShowcase.astro';
+import DistributorLaptop from '../components/DistributorLaptop.astro';
 import Downloads from '../components/Downloads.astro';
 import Faq from '../components/Faq.astro';
 import { SITE } from '../data/site';
@@ -10,6 +10,7 @@ import { ROLES, JOURNEY, SYSTEMS } from '../data/content';
 import { HOME_FAQ } from '../data/faq';
 import { type Lang, href, num, t, L, formatDate } from '../i18n/ui';
 import { posts, postPath } from '../lib/blog';
+import { getRoleArtwork } from '../lib/roleArt';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -25,24 +26,9 @@ const trades = fa
   ? ['سوپرمارکت', 'هایپرمارکت', 'داروخانه', 'لوازم دیجیتال', 'لوازم یدکی', 'آرایشی و بهداشتی', 'پوشاک', 'ابزار و یراق', 'طلا و جواهر', 'خشکبار', 'لبنیات', 'نوشیدنی']
   : ['Supermarkets', 'Hypermarkets', 'Pharmacies', 'Electronics', 'Auto parts', 'Cosmetics', 'Apparel', 'Hardware', 'Jewellery', 'Dry goods', 'Dairy', 'Beverages'];
 
-const ticker = [
-  { i: 'invoice', t: fa ? 'پیش‌فاکتور' : 'Pro-forma' },
-  { i: 'building', t: fa ? 'تأیید پخش' : 'Confirmed' },
-  { i: 'truck', t: fa ? 'در مسیر' : 'On the way' },
-  { i: 'qr', t: fa ? 'تحویل QR' : 'QR handover' },
-];
-
 const statement = fa
   ? 'خرید عمده هنوز با تلفن، ویزیتور و دفترچه می‌چرخد. نیلیکس همه را در یک جریان شفاف جمع می‌کند؛ از سفارش تا تحویل و حساب.'
   : 'Wholesale still runs on phone calls, sales reps and notebooks. nilix puts it all in one clear flow — from order to delivery to the books.';
-
-const storySteps = [
-  { role: ROLES[0], screen: 'cart' as const },
-  { role: ROLES[1], screen: 'vendor' as const },
-  { role: ROLES[2], screen: 'driver' as const },
-  { role: ROLES[1], screen: 'books' as const, override: { fa: 'حسابداری که خودش پر می‌شود', en: 'Books that fill themselves' }, text: { fa: 'هر سفارش تحویل‌شده خودکار در فروش، مطالبات و سود ثبت می‌شود. هزینه‌ها را اضافه کنید و گزارش را به اکسل ببرید یا با API به نرم‌افزار حسابداری‌تان بفرستید.', en: 'Every delivered order posts itself to sales, receivables and profit. Add expenses, export to Excel or push to your accounting software through the API.' } },
-  { role: ROLES[3], screen: 'admin' as const },
-];
 
 const jsonLd = [
   {
@@ -74,7 +60,7 @@ const jsonLd = [
 
     <div class="wrap hero-grid">
       <div class="hero-copy" data-hero-head>
-        <span class="live glass" data-hero-in><i></i>{fa ? 'بازار عمده‌فروشی B2B · فارسی و English' : 'B2B wholesale marketplace · English & Persian'}</span>
+        <span class="live glass" data-hero-in><span class="live-ic" aria-hidden="true"><Icon name="factory" size={15} /></span>{fa ? 'از کارخانه تا فروشگاه تو' : 'From factory to your store'}</span>
         <h1 class="display hero-title">
           {fa ? (
             <><span class="line"><span data-word>از انبار پخش</span></span><span class="line"><span data-word>تا <em>قفسه‌ی مغازه</em></span></span><span class="line"><span data-word class="outline">در یک اپ.</span></span></>
@@ -88,27 +74,17 @@ const jsonLd = [
         <div data-hero-in class="hero-dl"><Downloads lang={lang} /></div>
       </div>
 
-      <div class="hero-stage">
-        <svg class="hero-n" viewBox="128 128 256 256" aria-hidden="true" data-pointer="0.5">
-          <path pathLength="1" d="M160 352V160l192 192V160" fill="none" stroke="#d0051f" stroke-width="58" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-        <span class="hero-dot" aria-hidden="true" data-pointer="1.2"></span>
-        <div class="stage-phone" data-hero-phone>
-          <Phone width={270}><Screen kind="home" lang={lang} eager /></Phone>
-        </div>
-        <div class="chip-f glass glass-shine cf1" data-float>
-          <span class="cf-ic"><Icon name="qr" size={18} /></span>
-          <span><b>{fa ? 'تحویل تأیید شد' : 'Delivered'}</b><small>{fa ? `${num(lang, 14)} کارتن · سوپرمارکت آفتاب` : '14 cartons · Aftab'}</small></span>
-        </div>
-        <div class="chip-f glass glass-shine cf2" data-float>
-          <span class="cf-ic dark"><Icon name="invoice" size={18} /></span>
-          <span><b>{fa ? 'فاکتور رسمی صادر شد' : 'Invoice issued'}</b><small>{fa ? 'با ارزش افزوده و QR' : 'VAT + QR codes'}</small></span>
-        </div>
-        <div class="tracker glass glass-shine" data-float data-ticker>
-          <div class="tr-head"><b>{fa ? `سفارش ${num(lang, 10428)}` : 'Order 10428'}</b><span class="tr-live"><i></i>{fa ? 'زنده' : 'Live'}</span></div>
-          <ol>
-            {ticker.map((s, i) => <li class:list={[i === 0 && 'on']}><span><Icon name={s.i} size={15} /></span><small>{s.t}</small></li>)}
-          </ol>
+      <div class="hero-stage" data-stage>
+        <div class="hero-art-wrap" data-hero-phone>
+          <img
+            class="hero-art"
+            src="/assets/aistudio/65_59ff13a8.webp"
+            alt={fa ? 'نمای سه‌بعدی مرکز پخش و بازار عمده‌فروشی نیلیکس' : '3D isometric illustration of the nilix wholesale distribution hub'}
+            width="2048"
+            height="2048"
+            loading="eager"
+            decoding="async"
+          />
         </div>
       </div>
     </div>
@@ -142,7 +118,7 @@ const jsonLd = [
   </section>
 
   <!-- ROLES -->
-  <section class="section blend" data-scene="paper">
+  <section class="section blend" data-scene="paper" data-roles-section id="roles">
     <div class="wrap">
       <div class="section-head">
         <span class="eyebrow">{fa ? 'برای همه‌ی زنجیره' : 'For the whole chain'}</span>
@@ -150,51 +126,37 @@ const jsonLd = [
         <p class="lead" data-reveal>{fa ? 'هر کس با همان اپ وارد می‌شود و پنلی را می‌بیند که برای کار خودش ساخته شده.' : 'Everyone signs in to the same app and sees a panel built for their job.'}</p>
       </div>
       <div class="roles" data-stagger>
-        {ROLES.map((r, i) => (
-          <a class:list={['role', i === 0 && 'big', i === 1 && 'big dark']} href={href(lang, `/features#${r.id}`)} data-tilt>
-            <div class="role-top">
-              <div class="icon-tile"><Icon name={r.icon} /></div>
-              <span class="role-go"><Icon name="arrow" size={18} class="flip" /></span>
-            </div>
-            <h3 class="h3">{L(lang, r.name)}</h3>
-            <p>{L(lang, r.pitch)}</p>
-            <div class="chips">{r.features.slice(0, i < 2 ? 4 : 2).map((f) => <span class="chip">{L(lang, f.title)}</span>)}</div>
-            {i < 2 && <div class="role-phone" aria-hidden="true"><Phone width={190}><Screen kind={r.screen} lang={lang} /></Phone></div>}
-          </a>
-        ))}
+        {ROLES.map((r, i) => {
+          const art = getRoleArtwork(r.id);
+          return (
+            <a class:list={['role big', (i === 1 || i === 2) && 'dark']} href={href(lang, `/features#${r.id}`)} data-tilt>
+              <div class="role-top">
+                <div class="icon-tile"><Icon name={r.icon} /></div>
+                <span class="role-go"><Icon name="arrow" size={18} class="flip" /></span>
+              </div>
+              <h3 class="h3">{L(lang, r.name)}</h3>
+              <p>{L(lang, r.pitch)}</p>
+              <div class="chips">{r.features.slice(0, 3).map((f) => <span class="chip">{L(lang, f.title)}</span>)}</div>
+              <div class="role-art" data-role-art>
+                <img
+                  src={art.src}
+                  alt={art.alt[lang]}
+                  width="2048"
+                  height="2048"
+                />
+              </div>
+            </a>
+          );
+        })}
       </div>
     </div>
   </section>
 
-  <!-- PHONE STORY -->
-  <section class="section story blend" data-scene="ink" data-story>
-    <div class="wrap story-grid">
-      <div class="story-pin">
-        <div class="story-disc" aria-hidden="true"></div>
-        <div class="story-phone" data-story-phone>
-          <Phone width={300}>
-            {storySteps.map((s) => <div class="story-screen" data-story-screen><Screen kind={s.screen} lang={lang} /></div>)}
-          </Phone>
-        </div>
-        <div class="story-dots" aria-hidden="true">{storySteps.map(() => <i data-story-dot></i>)}</div>
-      </div>
-      <div class="story-steps">
-        <div class="section-head" style="margin-bottom:0">
-          <span class="eyebrow">{fa ? 'داخل پنل‌ها' : 'Inside the panels'}</span>
-          <h2 class="h2">{fa ? 'هر کس کار خودش؛ همه روی یک سفارش' : 'Everyone on their own job, all on one order'}</h2>
-        </div>
-        {storySteps.map((s, i) => (
-          <article class="story-step" data-story-step>
-            <div class="story-mobile-phone"><Phone width={230}><Screen kind={s.screen} lang={lang} /></Phone></div>
-            <span class="story-n">{num(lang, String(i + 1).padStart(2, '0'))} — {L(lang, s.role.name)}</span>
-            <h3 class="h3">{s.override ? L(lang, s.override) : L(lang, s.role.features[0].title)}</h3>
-            <p class="muted">{s.text ? L(lang, s.text) : L(lang, s.role.pitch)}</p>
-            <ul class="check-list">{s.role.features.slice(1, 4).map((f) => <li>{L(lang, f.title)}</li>)}</ul>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
+  <!-- INTERACTIVE REAL-APP SHOWCASE -->
+  <AppShowcase lang={lang} />
+
+  <!-- INTERACTIVE DISTRIBUTOR PANEL LAPTOP SHOWCASE -->
+  <DistributorLaptop lang={lang} />
 
   <!-- JOURNEY -->
   <section class="journey" data-scene="rose" data-track>
@@ -252,59 +214,112 @@ const jsonLd = [
   </section>
 
   <!-- INTEGRATIONS -->
-  <section class="section blend" data-scene="ink">
+  <section class="section blend integ-section" data-scene="ink">
     <div class="wrap integ">
-      <div class="section-head">
+      <div class="integ-head">
         <span class="eyebrow">{fa ? 'یکپارچه‌سازی' : 'Integrations'}</span>
         <h2 class="h2" data-reveal>{fa ? 'داده‌ی شما، در هر دو جهت' : 'Your data, both ways'}</h2>
         <p class="lead" data-reveal>{fa
-          ? 'کالا، موجودی، سفارش، فاکتور و مشتری را از نرم‌افزار انبار، حسابداری و CRM وارد نیلیکس کنید یا از نیلیکس به آن‌ها بفرستید؛ با اکسل، API یا وبهوک.'
+          ? 'کالا، موجودی، سفارش، فاکتور و مشتری را از نرم‌افزار انبار، حسابداری و CRM وارد نیلیکس کنید یا از نیلیکس به آن‌ها بفرستید؛ با اکسل، API یا web hook.'
           : 'Bring products, stock, orders, invoices and customers in from your warehouse, accounting and CRM software, or send them back out — by Excel, API or webhook.'}</p>
-        <div style="display:flex;flex-wrap:wrap;gap:10px">
+        <div class="integ-actions">
           <a class="btn btn-sm" href={href(lang, '/docs')}><Icon name="code" />{fa ? 'مستندات API' : 'API docs'}</a>
           <a class="btn btn-ghost btn-sm" href={href(lang, '/integrations')}>{fa ? 'روش‌های اتصال' : 'Ways to connect'}</a>
         </div>
       </div>
-      <div class="orbit" data-orbit>
-        <div class="orbit-ring r1" data-orbit-ring></div>
-        <div class="orbit-ring r2"></div>
-        <div class="orbit-hub"><img src="/favicon.svg" alt="" width="84" height="84" /></div>
-        {[...SYSTEMS.map((s) => ({ icon: s.icon, label: L(lang, s.name) })), { icon: 'file', label: 'Excel / CSV' }, { icon: 'webhook', label: fa ? 'وبهوک' : 'Webhooks' }].map((n, i, arr) => (
-          <div class="orbit-node" data-orbit-node style={`--a:${(360 / arr.length) * i}deg`}>
-            <span class="glass glass-shine"><Icon name={n.icon} size={18} />{n.label}</span>
-          </div>
-        ))}
+
+      <div class="integ-stage">
+        <div class="integ-grid-bg" aria-hidden="true"></div>
+
+        <div class="integ-col is-left" data-stagger>
+          {[
+            { title: L(lang, SYSTEMS[0].name), desc: L(lang, SYSTEMS[0].text), tag: 'WMS ⇄' },
+            { title: fa ? 'API و web hook' : 'API & Webhooks', desc: fa ? 'اتصال مستقیم دوطرفه و رویدادهای لحظه‌ای' : 'Direct two-way sync and real-time events', tag: 'REST · web hook' },
+            { title: 'Excel / CSV', desc: fa ? 'ورود و خروج گروهی کالا، قیمت و سفارش' : 'Bulk import and export of catalog, prices & orders', tag: 'Import ⇄' },
+          ].map((item) => (
+            <div class="integ-node" dir={fa ? 'rtl' : 'ltr'}>
+              <div class="integ-node-top">
+                <b>{item.title}</b>
+                <span class="integ-tag ltr">{item.tag}</span>
+              </div>
+              <p>{item.desc}</p>
+            </div>
+          ))}
+        </div>
+
+        <div class="integ-hub" data-reveal="scale">
+          <div class="integ-radar" aria-hidden="true"></div>
+          <div class="integ-core-glow" aria-hidden="true"></div>
+          <img
+            class="integ-hub-img"
+            src="/assets/aistudio/f7004b26-2b76-4c4b-867d-926227567397_984a0919.png"
+            alt={fa ? 'هاب یکپارچه‌سازی دوطرفه نیلیکس با انبارداری، حسابداری، CRM، فروشگاه اینترنتی، اکسل و API' : 'Nilix two-way integration hub connecting WMS, Accounting, CRM, Online Store, Excel and API'}
+            width="1254"
+            height="1254"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+
+        <div class="integ-col is-right" data-stagger>
+          {[
+            { title: L(lang, SYSTEMS[1].name), desc: L(lang, SYSTEMS[1].text), tag: 'Sync ⇄' },
+            { title: L(lang, SYSTEMS[2].name), desc: L(lang, SYSTEMS[2].text), tag: 'CRM ⇄' },
+            { title: L(lang, SYSTEMS[3].name), desc: L(lang, SYSTEMS[3].text), tag: 'Store · ERP' },
+          ].map((item) => (
+            <div class="integ-node" dir={fa ? 'rtl' : 'ltr'}>
+              <div class="integ-node-top">
+                <b>{item.title}</b>
+                <span class="integ-tag ltr">{item.tag}</span>
+              </div>
+              <p>{item.desc}</p>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   </section>
 
   <!-- GLOBAL -->
-  <section class="section blend" data-scene="night">
+  <section class="section blend global-section" data-scene="night">
     <div class="wrap global">
-      <div>
-        <span class="eyebrow">{fa ? 'بین‌المللی' : 'International'}</span>
-        <h2 class="h2" style="margin-top:16px" data-reveal>{fa ? 'از ایران به بازارهای منطقه' : 'From Iran to regional markets'}</h2>
-        <p class="lead" style="margin-top:18px" data-reveal>{fa
-          ? 'خریدار خارجی اپ را به انگلیسی می‌بیند و فقط شرکت‌هایی را که ناوگان بین‌المللی‌شان به کشورش می‌رسد. حمل جاده‌ای، دریایی، هوایی و ریلی با اینکوترمز روشن.'
-          : 'Foreign buyers get the app in English and see only distributors whose international fleet reaches their country. Road, sea, air and rail, with clear Incoterms.'}</p>
-        <a class="btn" style="margin-top:30px" href={href(lang, '/global')}>{fa ? 'صادرات با نیلیکس' : 'Export with nilix'} <Icon name="arrow" class="flip" /></a>
+      <div class="global-top">
+        <div class="global-copy">
+          <span class="eyebrow">{fa ? 'بین‌المللی' : 'International'}</span>
+          <h2 class="h2" style="margin-top:16px" data-reveal>{fa ? 'از ایران به بازارهای منطقه' : 'From Iran to regional markets'}</h2>
+          <p class="lead" style="margin-top:18px" data-reveal>{fa
+            ? 'خریدار خارجی اپ را به انگلیسی می‌بیند و فقط شرکت‌هایی را که ناوگان بین‌المللی‌شان به کشورش می‌رسد. حمل جاده‌ای، دریایی، هوایی و ریلی با اینکوترمز روشن.'
+            : 'Foreign buyers get the app in English and see only distributors whose international fleet reaches their country. Road, sea, air and rail, with clear Incoterms.'}</p>
+          <a class="btn" style="margin-top:30px" href={href(lang, '/global')}>{fa ? 'صادرات با نیلیکس' : 'Export with nilix'} <Icon name="arrow" class="flip" /></a>
+        </div>
+        <div class="global-visual" data-reveal="scale">
+          <div class="global-aura" aria-hidden="true"></div>
+          <img
+            class="global-img"
+            src="/assets/aistudio/c6731f62-b2b3-4778-a91a-2dc8e877a63d_75e00a97.png"
+            alt={fa ? 'شبکه صادرات و لجستیک بین‌المللی نیلیکس از ایران به بازارهای منطقه با حمل جاده‌ای، دریایی، هوایی و ریلی' : 'Nilix international export logistics network from Iran to regional markets via road, sea, air, and rail'}
+            width="1536"
+            height="1024"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
       </div>
-      <div class="globe" aria-hidden="false">
-        <svg class="globe-svg" viewBox="0 0 400 400" aria-hidden="true">
-          <circle cx="200" cy="200" r="170" fill="#d0051f" />
-          <g fill="none" stroke="#070709" stroke-width="2" opacity=".35">
-            <ellipse cx="200" cy="200" rx="170" ry="60" /><ellipse cx="200" cy="200" rx="170" ry="120" />
-            <ellipse cx="200" cy="200" rx="60" ry="170" /><ellipse cx="200" cy="200" rx="120" ry="170" />
-            <path d="M30 200h340M200 30v340" />
-          </g>
-        </svg>
+      <div class="modes-wrap">
+        <div class="modes-glow" aria-hidden="true"></div>
         <div class="modes" data-stagger>
           {[
             ['truck', fa ? 'جاده‌ای' : 'Road', 'CMR · TIR'],
             ['ship', fa ? 'دریایی' : 'Sea', 'FOB · CIF'],
             ['plane', fa ? 'هوایی' : 'Air', 'CPT · CIP'],
             ['layers', fa ? 'ریلی' : 'Rail', 'FCA · DAP'],
-          ].map(([ic, h, s]) => <div class="mode glass glass-shine"><Icon name={ic} size={26} /><b>{h}</b><small class="ltr">{s}</small></div>)}
+          ].map(([ic, h, s]) => (
+            <div class="mode glass glass-shine">
+              <span class="mode-ico" aria-hidden="true"><Icon name={ic} size={22} /></span>
+              <b>{h}</b>
+              <small class="ltr">{s}</small>
+            </div>
+          ))}
         </div>
       </div>
     </div>
@@ -347,16 +362,28 @@ const jsonLd = [
   <!-- CTA -->
   <section class="section blend" data-scene="paper" style="padding-top:0" id="download">
     <div class="wrap">
-      <div class="cta" data-reveal="scale">
-        <div>
-          <h2 class="h2">{t(lang, 'ctaTitle')}</h2>
-          <p class="lead" style="margin-top:16px">{t(lang, 'ctaText')}</p>
-          <div style="margin-top:30px"><Downloads lang={lang} /></div>
-        </div>
-        <div class="cta-phones" aria-hidden="true">
-          <Phone width={210} class="cp1"><Screen kind="product" lang={lang} /></Phone>
-          <Phone width={210} class="cp2"><Screen kind="delivered" lang={lang} /></Phone>
-        </div>
+      <div class="cta-banner" data-reveal="scale">
+        <img
+          src="/assets/aistudio/Modern_Persian_wholesale_banner_redesign_37668e17.png"
+          alt={fa ? 'خرید و فروش عمده با نیلیکس — ثبت و پیگیری سفارش‌ها در اپ نیلیکس' : 'Buy and sell wholesale with nilix — order and track in the nilix app'}
+          width="1774"
+          height="887"
+          loading="lazy"
+          decoding="async"
+        />
+        <a
+          class="cta-hit cta-hit-apk"
+          href={SITE.apk}
+          download
+          aria-label={fa ? 'دانلود اپ اندروید نیلیکس' : 'Download nilix Android app'}
+        ></a>
+        <a
+          class="cta-hit cta-hit-web"
+          href={SITE.webApp}
+          target="_blank"
+          rel="noopener"
+          aria-label={fa ? 'ورود به وب‌اپ نیلیکس' : 'Open nilix web app'}
+        ></a>
       </div>
     </div>
   </section>
@@ -364,53 +391,93 @@ const jsonLd = [
 
 <style>
   /* ---------- hero ---------- */
-  .hero { min-height: 100svh; padding-top: 110px; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+  .hero {
+    min-height: 100svh;
+    padding-top: clamp(104px, 10.5vh, 132px);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
   .hero-bg { position: absolute; inset: 0; pointer-events: none; }
-  .hero-n { position: absolute; width: 118%; max-width: 680px; top: 50%; left: 50%; translate: -50% -50%; overflow: visible; z-index: 0; }
-  html[dir='rtl'] .hero-n { scale: -1 1; }
-  .hero-n path { stroke-dasharray: 1; stroke-dashoffset: 0; }
-  html.motion .hero-n path { stroke-dashoffset: 1; animation: draw 2.2s 0.2s var(--ease) forwards; }
-  @keyframes draw { to { stroke-dashoffset: 0; } }
-  .hero-dot { position: absolute; z-index: 0; width: 15%; max-width: 92px; aspect-ratio: 1; border-radius: 50%; background: var(--fg); top: 3%; inset-inline-end: 2%; }
-  html.motion .hero-dot { scale: 0; animation: pop 1s 1.7s var(--ease) forwards; }
-  @keyframes pop { to { scale: 1; } }
-  .hero-ring { position: absolute; width: clamp(300px, 40vw, 560px); aspect-ratio: 1; border-radius: 50%; border: 1px solid rgba(255,255,255,.08); bottom: -18%; inset-inline-start: -12%; }
+  .hero-ring { position: absolute; width: clamp(360px, 44vw, 640px); aspect-ratio: 1; border-radius: 50%; border: 1px solid rgba(255,255,255,.055); bottom: -16%; inset-inline-start: -12%; }
 
-  .hero-grid { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 30px; align-items: center; flex: 1; position: relative; z-index: 1; }
-  .live { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 99px; font-size: .84rem; font-weight: 700; }
-  .live i { width: 8px; height: 8px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 4px rgba(208,5,31,.25); animation: blink 1.6s infinite; }
-  @keyframes blink { 50% { box-shadow: 0 0 0 7px rgba(208,5,31,0); } }
-  .hero-title { margin-top: 22px; font-size: clamp(2.6rem, 5.6vw, 5.4rem); }
+  .hero-grid {
+    width: min(1480px, 100% - clamp(24px, 2.8vw, 48px));
+    display: grid;
+    grid-template-columns: 0.96fr 1.04fr;
+    gap: clamp(16px, 2.5vw, 40px);
+    align-items: center;
+    flex: 1;
+    padding-block: clamp(10px, 2vh, 24px) clamp(18px, 3vh, 36px);
+    position: relative;
+    z-index: 1;
+  }
+  .live { display: inline-flex; align-items: center; gap: 9px; padding: 6px 10px 6px 16px; padding-inline: 8px 16px; border-radius: 99px; font-size: .88rem; font-weight: 700; }
+  .live-ic { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(208, 5, 31, 0.18); color: #ff334b; flex-shrink: 0; }
+  .hero-title { margin-top: 24px; font-size: clamp(2.6rem, 5.4vw, 5.2rem); }
   .hero-title .line { display: block; overflow: hidden; padding-bottom: .06em; }
   .hero-title .line > span { display: inline-block; }
   .hero-title em { font-style: normal; color: var(--red); }
-  .hero .lead { margin-top: 20px; }
+  .hero .lead { margin-top: 22px; }
   .hero-dl :global(.store) { min-height: 56px; }
-  .hero-dl { margin-top: 30px; }
+  .hero-dl { margin-top: 34px; }
 
-  .hero-stage { position: relative; display: grid; place-items: center; min-height: 640px; perspective: 1400px; }
-  .stage-phone { transform-style: preserve-3d; position: relative; z-index: 1; }
-  .chip-f { position: absolute; z-index: 2; display: flex; align-items: center; gap: 12px; padding: 12px 18px 12px 12px; border-radius: 20px; font-size: .86rem; }
-  html[dir='rtl'] .chip-f { padding: 12px 12px 12px 18px; }
-  .chip-f b { display: block; line-height: 1.35; }
-  .chip-f small { color: var(--muted); font-size: .76rem; }
-  .cf-ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--red); color: #fff; flex: none; }
-  .cf-ic.dark { background: var(--fg); color: var(--bg); }
-  .cf1 { top: 36%; inset-inline-end: -2%; }
-  .cf2 { top: 16%; inset-inline-start: -8%; }
-  .tracker { position: absolute; z-index: 2; bottom: 5%; inset-inline-start: -6%; padding: 14px; border-radius: 22px; width: 290px; }
-  .tr-head { display: flex; justify-content: space-between; align-items: center; font-size: .86rem; margin-bottom: 12px; }
-  .tr-live { display: inline-flex; align-items: center; gap: 6px; font-size: .72rem; font-weight: 800; color: var(--red); }
-  .tr-live i { width: 6px; height: 6px; border-radius: 50%; background: var(--red); animation: blink 1.6s infinite; }
-  .tracker ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; position: relative; }
-  .tracker li { display: grid; justify-items: center; gap: 6px; text-align: center; }
-  .tracker li span { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: var(--card-2); color: var(--muted); transition: background-color .4s, color .4s, transform .5s var(--ease); }
-  .tracker li small { font-size: .66rem; color: var(--muted); font-weight: 700; line-height: 1.3; }
-  .tracker li:global(.done) span { background: var(--fg); color: var(--bg); }
-  .tracker li:global(.on) span { background: var(--red); color: #fff; transform: scale(1.12); }
-  .tracker li:global(.on) small { color: var(--fg); }
+  /* ---------- clean borderless hero 3D visual ---------- */
+  .hero-stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    perspective: 1600px;
+  }
 
-  .marquee { position: relative; z-index: 1; margin-top: 40px; border-top: 1px solid var(--line); overflow: hidden; padding-block: 20px; }
+  .hero-art-wrap {
+    width: clamp(440px, 48vw, 720px);
+    max-width: 100%;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    overflow: visible;
+    background: transparent;
+    transform-style: preserve-3d;
+  }
+  html.motion .hero-art-wrap {
+    opacity: 0;
+    animation: heroHubEnter 1.15s var(--ease) 0.12s both;
+  }
+  @keyframes heroHubEnter {
+    from {
+      opacity: 0;
+      transform: translateY(38px) scale(0.9);
+      filter: blur(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+    }
+  }
+
+  .hero-art {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    background: transparent;
+    /* Blend outer obsidian tones seamlessly into #070709 and dissolve the transparent right edge without touching the 3D hub */
+    mix-blend-mode: lighten;
+    -webkit-mask-image: radial-gradient(ellipse 46% 44% at 43% 53%, #000 76%, rgba(0, 0, 0, 0.72) 86%, transparent 99%);
+    mask-image: radial-gradient(ellipse 46% 44% at 43% 53%, #000 76%, rgba(0, 0, 0, 0.72) 86%, transparent 99%);
+    /* Physically shift right so the hub (centered at x=43%) aligns dead-center in the stage */
+    transform: translate(6.5%, -3%) scale(1.16);
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .marquee { position: relative; z-index: 1; margin-top: clamp(18px, 3vh, 40px); border-top: 1px solid var(--line); overflow: hidden; padding-block: 20px; }
   .marquee-track { display: flex; width: max-content; }
   .marquee-track span { display: inline-flex; align-items: center; gap: 30px; padding-inline-end: 30px; font-size: clamp(1.1rem, 2vw, 1.5rem); font-weight: 800; color: var(--muted); white-space: nowrap; }
   .marquee-track i { width: 9px; height: 9px; background: var(--red); rotate: 45deg; border-radius: 2px; }
@@ -418,12 +485,89 @@ const jsonLd = [
   html:not(.motion) .marquee-track span:nth-child(n + 13) { display: none; }
 
   @media (max-width: 980px) {
-    .hero-grid { grid-template-columns: 1fr; }
-    .hero-stage { min-height: 600px; margin-top: 20px; }
-    .cf1 { inset-inline-end: 0; } .cf2 { inset-inline-start: 0; } .tracker { inset-inline-start: 50%; translate: -50% 0; }
-    html[dir='rtl'] .tracker { translate: 50% 0; }
+    .hero { min-height: auto; padding-top: 96px; }
+    .hero-grid {
+      width: min(100% - 32px, 680px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0;
+      padding-block: 10px 18px;
+    }
+    .hero-copy { display: contents; }
+    .live { order: 1; }
+    .hero-title { order: 2; }
+    .hero-stage { order: 3; width: 100%; margin: 4px 0; }
+    .hero .lead { order: 4; max-width: 42ch; margin-top: 8px; }
+    .hero-dl { order: 5; width: 100%; display: flex; justify-content: center; margin-top: 22px; }
+    .hero-dl :global(.store-btns) { justify-content: center; }
+    .hero-art-wrap { width: min(400px, 100%); }
   }
-  @media (max-width: 520px) { .chip-f { display: none; } .tracker { width: 92%; } }
+
+  @media (max-width: 640px) {
+    .hero { min-height: 100svh; padding-top: 80px; }
+    .hero-grid { width: min(100% - 28px, 460px); gap: 0; padding-block: 4px 10px; }
+    .live { font-size: 0.78rem; gap: 7px; padding: 5px 14px 5px 7px; padding-inline: 7px 14px; }
+    .live-ic { width: 22px; height: 22px; }
+    .hero-title { margin-top: 12px; font-size: clamp(2.05rem, 8.8vw, 2.65rem); line-height: 1.15; }
+    .hero .lead { margin-top: 10px; font-size: 0.88rem; line-height: 1.64; max-width: 35ch; color: rgba(245, 243, 241, 0.78); position: relative; z-index: 2; }
+
+    .hero-dl { margin-top: 16px; width: 100%; }
+    .hero-dl :global(.store-btns) {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 10px;
+    }
+    .hero-dl :global(.store) {
+      width: 100%;
+      min-width: 0;
+      min-height: 52px;
+      padding: 6px 10px;
+      gap: 9px;
+      border-radius: 16px;
+      justify-content: flex-start;
+      text-align: start;
+    }
+    .hero-dl :global(.store > span:last-child) { min-width: 0; }
+    .hero-dl :global(.store.primary) { order: 1; }
+    .hero-dl :global(a.store:not(.primary)) {
+      order: 2;
+      background: rgba(255, 255, 255, 0.075);
+      box-shadow:
+        inset 1px 1px 0 -0.5px rgba(255, 255, 255, 0.28),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+    }
+    .hero-dl :global(.store.soon) {
+      order: 3;
+      min-height: 46px;
+      background: rgba(255, 255, 255, 0.032);
+    }
+    .hero-dl :global(.store .ic) { width: 34px; height: 34px; border-radius: 11px; }
+    .hero-dl :global(.store .ic svg) { width: 17px; height: 17px; }
+    .hero-dl :global(.store small) { font-size: 0.64rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hero-dl :global(.store b) { font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hero-dl :global(.badge-soon) { top: -9px; inset-inline-end: 10px; font-size: 0.6rem; padding: 1px 7px; }
+
+    .hero-stage { width: 100%; overflow: visible; margin: 2px 0 4px; }
+    .hero-art-wrap {
+      width: min(320px, 100%);
+      aspect-ratio: auto;
+      height: 266px;
+      overflow: visible;
+    }
+    .hero-art {
+      width: min(310px, 82vw);
+      height: min(310px, 82vw);
+      max-width: none;
+      transform: translate(5.5%, -6%) scale(1.03);
+    }
+
+    .marquee { margin-top: 14px; padding-block: 14px; }
+    .marquee-track span { font-size: 1rem; gap: 22px; padding-inline-end: 22px; }
+    .marquee-track i { width: 7px; height: 7px; }
+  }
 
   /* ---------- statement ---------- */
   .statement { font-size: clamp(1.8rem, 4.2vw, 3.6rem); font-weight: 850; line-height: 1.45; margin: 26px 0 0; max-width: 26ch; }
@@ -432,61 +576,76 @@ const jsonLd = [
   .pains { margin-top: 80px; }
 
   /* ---------- roles ---------- */
-  .roles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .roles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
   .role {
-    position: relative; overflow: hidden; text-decoration: none; display: flex; flex-direction: column; gap: 10px;
-    border-radius: 30px; padding: 30px; background: #fff; color: var(--fg);
-    box-shadow: inset 0 0 0 1px var(--line); transition: transform .6s var(--ease), box-shadow .4s;
+    position: relative; overflow: hidden; text-decoration: none; display: flex; flex-direction: column; gap: 8px;
+    border-radius: 26px; padding: 24px 26px; background: #fff; color: var(--fg);
+    box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow .4s;
   }
   .role:hover { box-shadow: inset 0 0 0 2px var(--red); }
-  .role.big { min-height: 460px; padding-inline-end: 230px; }
+  .role.big { min-height: 316px; padding-inline-end: 232px; }
   .role.dark { background: var(--ink); color: #f5f3f1; --fg: #f5f3f1; --muted: #8e8b93; --card-2: rgba(255,255,255,.08); --line: rgba(255,255,255,.1); --rim: rgba(255,255,255,.3); }
-  .role p { color: var(--muted); margin: 0 0 8px; }
-  .role .chips { margin-top: auto; }
+  .role p { color: var(--muted); margin: 0 0 6px; font-size: 0.94rem; line-height: 1.72; }
+  .role .chips { margin-top: auto; padding-top: 8px; }
   .role-top { display: flex; justify-content: space-between; align-items: flex-start; }
-  .role-top .icon-tile { margin-bottom: 10px; }
-  .role-go { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--card-2); transition: background-color .3s, color .3s, rotate .5s var(--ease); flex: none; }
+  .role-top .icon-tile { margin-bottom: 6px; width: 46px; height: 46px; }
+  .role-go { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--card-2); transition: background-color .3s, color .3s, rotate .5s var(--ease); flex: none; }
   .role:hover .role-go, .card:hover .role-go { background: var(--red); color: #fff; rotate: -45deg; }
   html[dir='rtl'] .role:hover .role-go, html[dir='rtl'] .card:hover .role-go { rotate: 45deg; }
-  .role-phone { position: absolute; inset-inline-end: 26px; bottom: -120px; rotate: 6deg; transition: translate .7s var(--ease), rotate .7s var(--ease); }
-  html[dir='rtl'] .role-phone { rotate: -6deg; }
-  .role:hover .role-phone { translate: 0 -24px; rotate: 0deg; }
-  @media (max-width: 900px) {
-    .roles { grid-template-columns: 1fr; }
-    .role.big { padding-inline-end: 30px; min-height: 0; padding-bottom: 300px; }
-    .role-phone { inset-inline-end: 50%; translate: 50% 0; }
-    html[dir='rtl'] .role-phone { translate: -50% 0; }
-    .role:hover .role-phone { translate: 50% -20px; }
+  .role-art {
+    position: absolute;
+    inset-inline-end: -4px;
+    bottom: 0;
+    width: 242px;
+    height: 242px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    background: transparent;
+    border: 0;
+    pointer-events: none;
+    will-change: transform, opacity, filter;
   }
-
-  /* ---------- story ---------- */
-  .story-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 60px; }
-  .story-pin { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; justify-content: center; gap: 26px; }
-  .story-disc { position: absolute; width: 380px; aspect-ratio: 1; border-radius: 50%; background: var(--red); top: 50%; left: 50%; translate: -50% -50%; }
-  .story-phone { position: relative; z-index: 1; will-change: transform; }
-  .story-screen { opacity: 0; transition: opacity .6s var(--ease), transform .8s var(--ease); transform: scale(1.04); }
-  .story-screen:global(.on) { opacity: 1; transform: none; }
-  .story-dots { display: grid; gap: 10px; position: relative; z-index: 1; }
-  .story-dots i { width: 5px; height: 28px; border-radius: 9px; background: var(--line); transition: background-color .4s; }
-  .story-dots i:global(.on) { background: var(--red); }
-  .story-steps { padding-block: 10vh 20vh; }
-  .story-step { min-height: 70vh; display: flex; flex-direction: column; justify-content: center; gap: 14px; opacity: .25; transition: opacity .5s; }
-  .story-step:global(.on) { opacity: 1; }
-  .story-n { font-weight: 800; color: var(--red); font-size: .9rem; }
-  .story-step .h3 { font-size: clamp(1.7rem, 3.2vw, 2.6rem); }
-  .story-step p { font-size: 1.1rem; max-width: 44ch; margin: 0; }
-  .story-mobile-phone { display: none; }
-  html:not(.motion) .story-step { opacity: 1; }
-  @media (max-width: 899px) {
-    .story-grid { grid-template-columns: 1fr; }
-    .story-pin { display: none; }
-    .story-steps { padding: 0; display: grid; gap: 80px; }
-    .story-step { min-height: 0; opacity: 1; }
-    .story-mobile-phone { display: flex; justify-content: center; margin-bottom: 18px; }
+  .role-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: bottom center;
+    display: block;
+    background: transparent;
+    transform-origin: bottom center;
+    transform: translateY(21%) scale(1.18);
+    filter: drop-shadow(0 16px 22px rgba(7, 7, 9, 0.2));
+    transition: scale 0.6s var(--ease);
+    user-select: none;
+  }
+  .role.dark .role-art img {
+    filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.62));
+  }
+  .role:hover .role-art img {
+    scale: 1.05;
+  }
+  @media (max-width: 900px) {
+    .roles { grid-template-columns: 1fr; gap: 12px; }
+    .role { padding: 18px 18px 0; border-radius: 22px; }
+    .role.big { padding-inline-end: 18px; padding-bottom: 0; min-height: 0; }
+    .role-art {
+      position: relative;
+      inset: auto;
+      width: min(220px, 74%);
+      height: 164px;
+      margin: 4px auto 0;
+    }
+    .role-art img {
+      transform: translateY(21%) scale(1.16);
+    }
+    .role:hover .role-art img {
+      scale: 1.04;
+    }
   }
 
   /* ---------- journey (on red) ---------- */
-  .journey { min-height: 100vh; padding: 120px 0 80px; overflow: hidden; display: flex; flex-direction: column; justify-content: center; position: relative; }
+  .journey { min-height: 100vh; padding: 120px 0 80px; overflow: clip; display: flex; flex-direction: column; justify-content: center; position: relative; }
   .journey-disc { position: absolute; width: 70vmax; aspect-ratio: 1; border-radius: 50%; background: var(--red); inset-inline-end: -30vmax; top: -30vmax; }
   .journey > :not(.journey-disc) { position: relative; z-index: 1; }
   .journey-head { display: flex; flex-wrap: wrap; align-items: end; gap: 18px 30px; justify-content: space-between; }
@@ -511,38 +670,282 @@ const jsonLd = [
   }
 
   /* ---------- trust ---------- */
+  .trust .section-head > h2 { line-height: 81.04px; font-size: 67.8px; }
   .trust-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; grid-auto-rows: minmax(200px, auto); gap: 16px; }
   .trust-main { grid-row: span 2; background: var(--ink) !important; color: #f5f3f1; --fg: #f5f3f1; --muted: #8e8b93; --card-2: rgba(255,255,255,.1); --rim: rgba(255,255,255,.3); --line: rgba(255,255,255,.1); display: flex; flex-direction: column; justify-content: flex-end; }
   .trust-main .h3 { font-size: 2rem; }
   .trust-main .icon-tile { background: var(--red); color: #fff; width: 70px; height: 70px; margin-bottom: auto; }
   .trust-link { display: flex; justify-content: space-between; align-items: center; text-decoration: none; font-weight: 800; font-size: 1.1rem; background: var(--red) !important; color: #fff; --card-2: rgba(255,255,255,.2); }
-  @media (max-width: 900px) { .trust-grid { grid-template-columns: 1fr; } .trust-main { grid-row: auto; min-height: 280px; } .trust-link { grid-column: auto; } }
+  @media (max-width: 900px) {
+    .trust .section-head > h2 { font-size: clamp(1.9rem, 7.6vw, 2.7rem); line-height: 1.24; }
+    .trust-grid { grid-template-columns: 1fr; }
+    .trust-main { grid-row: auto; min-height: 280px; }
+    .trust-link { grid-column: auto; }
+  }
 
-  /* ---------- orbit ---------- */
-  .integ { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
-  .orbit { position: relative; aspect-ratio: 1; width: min(540px, 100%); margin-inline: auto; }
-  .orbit-ring { position: absolute; border-radius: 50%; border: 1px dashed rgba(255,255,255,.18); }
-  .orbit-ring.r1 { inset: 9%; }
-  .orbit-ring.r2 { inset: 27%; border-style: solid; border-color: rgba(255,255,255,.06); }
-  .orbit-hub { position: absolute; inset: 36%; border-radius: 50%; background: var(--red); display: grid; place-items: center; box-shadow: 0 0 0 14px rgba(208,5,31,.12), 0 0 0 28px rgba(208,5,31,.06); }
-  .orbit-hub img { width: 56%; border-radius: 26%; box-shadow: 0 0 0 3px #fff; }
-  .orbit-node { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: rotate(var(--a)) translateY(calc(min(540px, 90vw) * -0.41)) rotate(calc(-1 * var(--a))); }
-  .orbit-node span { position: absolute; translate: -50% -50%; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; padding: 10px 14px; border-radius: 99px; font-weight: 750; font-size: 0.86rem; }
-  .orbit-node :global(svg) { color: var(--red); }
-  @media (max-width: 900px) { .integ { grid-template-columns: 1fr; } .orbit-node span { font-size: .74rem; padding: 7px 10px; } }
+  /* ---------- integrations hub ---------- */
+  .integ-section { overflow-x: clip; }
+  .integ { display: grid; gap: clamp(34px, 4.5vw, 56px); }
+  .integ > * { min-width: 0; }
+  .integ-head {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 16px;
+    max-width: 720px;
+    margin-inline: auto;
+  }
+  .integ-head .lead { max-width: 58ch; }
+  .integ-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
+  .integ-stage {
+    position: relative;
+    isolation: isolate;
+    direction: ltr;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(360px, 490px) minmax(0, 1fr);
+    gap: clamp(18px, 2.8vw, 34px);
+    align-items: stretch;
+  }
+  .integ-stage > * { min-width: 0; }
+  .integ-grid-bg {
+    position: absolute;
+    inset: -36px -24px;
+    z-index: -2;
+    pointer-events: none;
+    background-image: radial-gradient(circle, rgba(255, 255, 255, .16) 1px, transparent 1px);
+    background-size: 26px 26px;
+    -webkit-mask-image: radial-gradient(ellipse 68% 66% at 50% 50%, #000 18%, transparent 74%);
+    mask-image: radial-gradient(ellipse 68% 66% at 50% 50%, #000 18%, transparent 74%);
+    opacity: .65;
+  }
+  .integ-col {
+    display: grid;
+    grid-template-rows: repeat(3, 1fr);
+    align-items: center;
+    gap: 16px;
+    padding-block: 5%;
+  }
+  .integ-node {
+    position: relative;
+    padding: 18px 20px;
+    border-radius: 20px;
+    background: linear-gradient(150deg, rgba(255, 255, 255, .055), rgba(255, 255, 255, .02));
+    border: 1px solid rgba(255, 255, 255, .09);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    display: grid;
+    gap: 8px;
+    transition: transform .35s var(--ease), border-color .35s var(--ease), background-color .35s var(--ease), box-shadow .35s var(--ease);
+  }
+  .integ-col.is-left .integ-node { border-right: 2px solid rgba(208, 5, 31, .55); }
+  .integ-col.is-right .integ-node { border-left: 2px solid rgba(208, 5, 31, .55); }
+  .integ-col.is-left .integ-node:hover {
+    transform: translateX(4px);
+    border-color: rgba(208, 5, 31, .55);
+    box-shadow: 0 18px 40px -24px rgba(208, 5, 31, .5);
+  }
+  .integ-col.is-right .integ-node:hover {
+    transform: translateX(-4px);
+    border-color: rgba(208, 5, 31, .55);
+    box-shadow: 0 18px 40px -24px rgba(208, 5, 31, .5);
+  }
+  .integ-col.is-left .integ-node::before,
+  .integ-col.is-right .integ-node::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: clamp(18px, 2.4vw, 32px);
+    height: 1px;
+    background: linear-gradient(90deg, rgba(208, 5, 31, .75), rgba(208, 5, 31, .12));
+    pointer-events: none;
+  }
+  .integ-col.is-left .integ-node::before { left: 100%; }
+  .integ-col.is-right .integ-node::before {
+    right: 100%;
+    background: linear-gradient(270deg, rgba(208, 5, 31, .75), rgba(208, 5, 31, .12));
+  }
+  .integ-col.is-left .integ-node::after,
+  .integ-col.is-right .integ-node::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 0 4px rgba(208, 5, 31, .22), 0 0 12px rgba(208, 5, 31, .8);
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+  .integ-col.is-left .integ-node::after { right: -4px; }
+  .integ-col.is-right .integ-node::after { left: -4px; }
+  .integ-node-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .integ-node b { font-size: 1.05rem; font-weight: 800; color: var(--fg); line-height: 1.3; }
+  .integ-tag {
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    color: rgba(255, 210, 215, .9);
+    background: rgba(208, 5, 31, .16);
+    border: 1px solid rgba(208, 5, 31, .32);
+    padding: 3px 8px;
+    border-radius: 99px;
+    white-space: nowrap;
+  }
+  .integ-node p { margin: 0; font-size: .86rem; line-height: 1.65; color: var(--muted); }
+  .integ-hub {
+    position: relative;
+    display: grid;
+    place-items: center;
+    isolation: isolate;
+    align-self: center;
+  }
+  .integ-core-glow {
+    position: absolute;
+    inset: 10%;
+    z-index: -1;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 50%, rgba(208, 5, 31, .38), rgba(208, 5, 31, .1) 48%, transparent 72%);
+    filter: blur(18px);
+  }
+  .integ-radar {
+    position: absolute;
+    inset: 6%;
+    z-index: -1;
+    border-radius: 50%;
+    border: 1px dashed rgba(208, 5, 31, .22);
+    pointer-events: none;
+  }
+  html.motion .integ-radar { animation: integSpin 60s linear infinite; }
+  @keyframes integSpin { to { rotate: 360deg; } }
+  .integ-hub-img {
+    width: 100%;
+    max-width: 490px;
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 28px 46px rgba(0, 0, 0, .68));
+    user-select: none;
+  }
+  @media (max-width: 1060px) {
+    .integ-stage {
+      grid-template-columns: minmax(0, 1fr) minmax(300px, 380px) minmax(0, 1fr);
+      gap: 16px;
+    }
+    .integ-node { padding: 14px 16px; }
+  }
+  @media (max-width: 900px) {
+    .integ { gap: 28px; }
+    .integ-stage {
+      direction: inherit;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      align-items: stretch;
+    }
+    .integ-hub {
+      grid-column: 1 / -1;
+      order: -1;
+      margin-bottom: 10px;
+    }
+    .integ-hub-img { max-width: min(350px, 92%); }
+    .integ-col { display: contents; }
+    .integ-col.is-left .integ-node,
+    .integ-col.is-right .integ-node {
+      border: 1px solid rgba(255, 255, 255, .1);
+      border-top: 2px solid rgba(208, 5, 31, .5);
+      padding: 14px;
+      border-radius: 18px;
+      align-content: start;
+    }
+    .integ-col.is-left .integ-node::before,
+    .integ-col.is-right .integ-node::before,
+    .integ-col.is-left .integ-node::after,
+    .integ-col.is-right .integ-node::after {
+      display: none;
+    }
+    .integ-node b { font-size: .95rem; }
+    .integ-node p { font-size: .78rem; line-height: 1.55; }
+    .integ-tag { font-size: .66rem; padding: 2px 7px; }
+  }
 
   /* ---------- global ---------- */
-  .global { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center; }
-  .globe { position: relative; display: grid; place-items: center; }
-  .globe-svg { width: min(460px, 100%); }
-  html.motion .globe-svg g { animation: spin 40s linear infinite; transform-origin: 200px 200px; }
-  @keyframes spin { to { rotate: 360deg; } }
-  .modes { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; place-content: center; padding: 0 6%; }
-  .mode { border-radius: 24px; padding: 20px; display: grid; gap: 4px; }
-  .mode :global(svg) { color: var(--fg); }
-  .mode b { font-size: 1.25rem; }
-  .mode small { color: var(--muted); justify-self: start; }
-  @media (max-width: 900px) { .global { grid-template-columns: 1fr; } }
+  .global-section { overflow-x: clip; }
+  .global { display: grid; gap: clamp(32px, 4.5vw, 52px); }
+  .global > * { min-width: 0; }
+  .global-top { display: grid; grid-template-columns: 0.88fr 1.12fr; gap: clamp(28px, 4vw, 54px); align-items: center; }
+  .global-top > * { min-width: 0; }
+  .global-visual { position: relative; display: grid; place-items: center; isolation: isolate; }
+  .global-aura {
+    position: absolute;
+    inset: -6% -4%;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(54% 52% at 52% 52%, rgba(208, 5, 31, .34), rgba(208, 5, 31, .11) 46%, transparent 74%),
+      radial-gradient(46% 36% at 50% 62%, rgba(255, 255, 255, .1), transparent 70%);
+    filter: blur(8px);
+  }
+  .global-img {
+    width: 100%;
+    max-width: 660px;
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 26px 38px rgba(0, 0, 0, .55));
+    user-select: none;
+  }
+  .modes-wrap { position: relative; isolation: isolate; }
+  .modes-glow {
+    position: absolute;
+    inset: -18px 8%;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: 999px;
+    background: radial-gradient(60% 100% at 50% 50%, rgba(208, 5, 31, .32), rgba(208, 5, 31, .08) 58%, transparent 82%);
+    filter: blur(22px);
+  }
+  .modes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .mode {
+    border-radius: 24px;
+    padding: 22px 22px 20px;
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    transition: transform .35s var(--ease), border-color .35s var(--ease), background-color .35s var(--ease);
+  }
+  .mode:hover {
+    transform: translateY(-4px);
+    border-color: rgba(208, 5, 31, .45);
+  }
+  .mode-ico {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    background: rgba(208, 5, 31, .18);
+    border: 1px solid rgba(255, 255, 255, .14);
+    color: #fff;
+    margin-bottom: 4px;
+  }
+  .mode b { font-size: 1.2rem; line-height: 1.3; }
+  .mode small { color: var(--muted); justify-self: start; letter-spacing: .04em; }
+  @media (max-width: 900px) {
+    .global { gap: 26px; }
+    .global-top { grid-template-columns: 1fr; gap: 24px; }
+    .global-img { max-width: 100%; }
+    .modes-glow { inset: -8px 4%; }
+    .modes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .mode { border-radius: 20px; padding: 16px; gap: 6px; }
+    .mode-ico { width: 38px; height: 38px; border-radius: 12px; margin-bottom: 2px; }
+    .mode b { font-size: 1.06rem; }
+    .mode small { font-size: .78rem; }
+  }
 
   /* ---------- blog ---------- */
   .blog-head { display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; margin-bottom: 50px; }
@@ -558,8 +961,34 @@ const jsonLd = [
   .faq-wrap { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 40px; align-items: start; }
   @media (max-width: 900px) { .faq-wrap { grid-template-columns: 1fr; } }
 
-  .cta-phones { position: relative; height: 440px; }
-  .cta-phones :global(.cp1) { position: absolute; inset-inline-start: 4%; top: 0; rotate: -7deg; }
-  .cta-phones :global(.cp2) { position: absolute; inset-inline-end: 4%; top: 46px; rotate: 6deg; }
-  @media (max-width: 900px) { .cta-phones { display: none; } }
+  .cta-banner {
+    position: relative;
+    border-radius: 34px;
+    overflow: hidden;
+    background: #8a0214;
+    box-shadow:
+      0 30px 70px -28px rgba(7, 7, 9, 0.45),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  }
+  .cta-banner img {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+  }
+  .cta-hit {
+    position: absolute;
+    top: 69.5%;
+    height: 11%;
+    border-radius: 14px;
+    transition: background-color 0.25s var(--ease), box-shadow 0.25s var(--ease);
+  }
+  .cta-hit-apk { left: 76%; width: 20.2%; }
+  .cta-hit-web { left: 57%; width: 17.8%; }
+  .cta-hit-apk:hover { background: rgba(208, 5, 31, 0.08); }
+  .cta-hit-web:hover { background: rgba(255, 255, 255, 0.12); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28); }
+  @media (max-width: 900px) {
+    .cta-banner { border-radius: 22px; }
+    .cta-hit { border-radius: 10px; }
+  }
 </style>

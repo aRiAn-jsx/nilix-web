@@ -1,0 +1,584 @@
+---
+import Icon from './Icon.astro';
+import Phone from './Phone.astro';
+import Screen, { type ScreenKind } from './Screen.astro';
+import { type Lang, href, num } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const fa = lang === 'fa';
+
+interface ShowcaseItem {
+  id: string;
+  screen: ScreenKind;
+  tab: string;
+  kicker: string;
+  title: string;
+  summary: string;
+  points: string[];
+  ctaLabel: string;
+  ctaHref: string;
+}
+
+const items: ShowcaseItem[] = [
+  {
+    id: 'marketplace',
+    screen: 'home',
+    tab: fa ? 'صفحه اول فروشگاه' : 'Marketplace home',
+    kicker: fa ? 'صفحه اول اپلیکیشن · فروشگاه عمده' : 'App home · Wholesale marketplace',
+    title: fa ? 'همه‌ی اصناف و شرکت‌های پخش در صفحه اول' : 'Every trade and distributor on one home screen',
+    summary: fa
+      ? 'از لحظه‌ی ورود، بنرهای ردیابی و تحویل با QR، دسته‌بندی ۸ صنف اصلی و جستجوی سریع کالا و برند در دسترس است.'
+      : 'Right from launch: QR delivery tracking, eight core wholesale categories, and instant search across brands and products.',
+    points: fa
+      ? [
+          'دسته‌بندی شفاف سوپرمارکت، دارو و سلامت، دیجیتال، ابزار، لوازم یدکی، پوشاک و طلا',
+          'جستجوی مستقیم نام کالا، برند یا گروه محصول با فیلتر و مرتب‌سازی پیشرفته',
+          'دسترسی سریع به سبد خرید، سفارش‌ها، انبار، حسابداری و همکاری‌ها از نوار پایین',
+          'پشتیبانی از حالت روز و شب، اعلان‌های لحظه‌ای و ورود سریع با شماره موبایل',
+        ]
+      : [
+          'Dedicated wholesale categories for grocery, pharmacy, electronics, hardware, auto parts and apparel',
+          'Instant product, brand and category search with carton pricing and smart sorting',
+          'Quick bottom navigation to orders, inventory, accounting and partnerships',
+          'Light and dark themes, live notifications and instant one-time-code sign-in',
+        ],
+    ctaLabel: fa ? 'دریافت اپلیکیشن' : 'Get the app',
+    ctaHref: href(lang, '/download'),
+  },
+  {
+    id: 'buyer',
+    screen: 'store',
+    tab: fa ? 'پنل خریدار' : 'Buyer panel',
+    kicker: fa ? 'پنل فروشگاه · مدیریت خرید عمده' : 'Store panel · Buyer workspace',
+    title: fa ? 'سفارش جدید، اسکن بارکد و پیگیری زنده در یک نگاه' : 'New orders, barcode scanning and live tracking at a glance',
+    summary: fa
+      ? 'فروشگاه‌دار وضعیت سفارش‌های جاری، محموله‌های در مسیر تحویل، مانده قابل پرداخت و خریدهای تسویه‌شده را لحظه‌ای می‌بیند.'
+      : 'Store owners see active orders, deliveries on the way, payable balance and settled purchases in real time.',
+    points: fa
+      ? [
+          'شروع سریع «سفارش جدید» یا «اسکن بارکد» مستقیم از بالای پنل خریدار',
+          'چهار کارت وضعیت زنده: سفارش‌های جاری، در مسیر تحویل، قابل پرداخت و تسویه‌شده',
+          'فیلتر سفارش‌ها بر اساس در انتظار تأیید، آماده‌سازی و در مسیر با نوار پیشرفت',
+          'دسترسی یکجا به سوابق خرید، کیف پول و کد تحویل اختصاصی برای راننده',
+        ]
+      : [
+          'Start a new order or scan a product barcode right from the top of the buyer panel',
+          'Four live summary counters: active orders, in transit, payable and settled totals',
+          'Filter orders by awaiting approval, packing and in transit with visual progress bars',
+          'One-tap access to purchase history, wallet balance and handover codes',
+        ],
+    ctaLabel: fa ? 'قابلیت‌های فروشگاه‌ها' : 'Explore store features',
+    ctaHref: href(lang, '/features#store'),
+  },
+  {
+    id: 'distributor',
+    screen: 'vendor',
+    tab: fa ? 'پنل شرکت پخش' : 'Distributor panel',
+    kicker: fa ? 'پنل شرکت پخش · فرماندهی فروش و انبار' : 'Distributor panel · Operations hub',
+    title: fa ? 'هشت ماژول عملیاتی و کارتابل زنده سفارش‌ها' : 'Eight operational modules and a live order board',
+    summary: fa
+      ? 'شرکت‌های پخش و بنکداران بدون جابه‌جایی بین چند نرم‌افزار، سفارش‌ها، انبار، ناوگان، همکاری‌ها و حسابداری را از یک پنل مدیریت می‌کنند.'
+      : 'Distributors and wholesalers run orders, stock, fleet, partnerships and accounting from one unified command centre.',
+    points: fa
+      ? [
+          'دسترسی سریع به ۸ بخش کلیدی: سفارش‌ها، همکاری‌ها، ناوگان، انبار، حسابداری، باشگاه، کیف پول و مدارک',
+          'کارتابل لحظه‌ای سفارش‌ها با تفکیک پیش‌فاکتور جدید، در حال آماده‌سازی و در مسیر',
+          'دکمه‌ی سریع «+ کالا» برای ثبت محصول جدید و جستجوی سفارش بر اساس شماره یا شهر',
+          'نمودار فروش و همگام‌سازی خودکار انبار و دفاتر مالی پس از هر فاکتور',
+        ]
+      : [
+          'Direct tiles for Orders, Partnerships, Fleet, Warehouse, Accounting, Club, Wallet and Documents',
+          'Live order inbox splitting new pro-formas, packing and loads in transit',
+          'One-tap product creation and instant search by order number, store or city',
+          'Sales charts with automatic stock and accounting updates on every invoice',
+        ],
+    ctaLabel: fa ? 'قابلیت‌های شرکت پخش' : 'Explore distributor features',
+    ctaHref: href(lang, '/features#distributor'),
+  },
+  {
+    id: 'driver',
+    screen: 'driver',
+    tab: fa ? 'پنل راننده' : 'Driver panel',
+    kicker: fa ? 'سامانه ناوگان توزیع · پنل راننده' : 'Distribution fleet · Driver panel',
+    title: fa ? 'ماموریت‌های امروز، ترتیب تخلیه بار و ثبت توکن' : "Today's missions, drop sequence and handover tokens",
+    summary: fa
+      ? 'راننده‌ی احرازهویت‌شده لیست ماموریت‌های روزانه، تعداد توقف‌های باقی‌مانده و کارتن‌های بارگیری‌شده را دقیق روی گوشی دارد.'
+      : 'Verified drivers see daily missions, remaining store stops and loaded carton counts right on their phone.',
+    points: fa
+      ? [
+          'نمایش احراز هویت راننده به همراه ماموریت‌های امروز، ترتیب تخلیه بار و ثبت توکن تحویل',
+          'گزارش دقیق توقف‌های باقی‌مانده (مغازه‌ها) و مجموع کارتن‌های بارگیری‌شده',
+          'امکان درخواست عضویت مستقیم در ناوگان شرکت‌های پخش از داخل اپلیکیشن',
+          'ثبت تحویل مطمئن با اسکن QR و کد تأیید یک‌بارمصرف بدون کاغذبازی',
+        ]
+      : [
+          'Verified driver profile with today’s missions, unloading sequence and token verification',
+          'Live counter of remaining store stops and total loaded cartons',
+          'Apply to join distributor fleets directly from the driver workspace',
+          'Paperless handover recorded through QR scan and one-time delivery codes',
+        ],
+    ctaLabel: fa ? 'قابلیت‌های رانندگان' : 'Explore driver features',
+    ctaHref: href(lang, '/features#driver'),
+  },
+];
+---
+<section class="section showcase blend" data-scene="ink" data-showcase data-active-panel="0" id="panels">
+  <div class="wrap">
+    <div class="sc-header">
+      <div class="sc-head-copy">
+        <span class="eyebrow">{fa ? 'داخل اپلیکیشن نیلیکس' : 'Inside the nilix app'}</span>
+        <h2 class="h2" data-reveal>
+          {fa
+            ? <>یک اپلیکیشن؛ <span class="accent">چهار پنل واقعی</span></>
+            : <>One app, <span class="accent">four real workspaces</span></>}
+        </h2>
+        <p class="lead" data-reveal>
+          {fa
+            ? 'صفحه‌ی اول فروشگاه و پنل‌های اختصاصی خریدار، شرکت پخش و راننده — هر کاربر دقیقاً همان ابزارهایی را می‌بیند که برای کارش ساخته شده.'
+            : 'The wholesale storefront plus dedicated buyer, distributor and driver panels — each role opens directly into the tools built for its work.'}
+        </p>
+      </div>
+
+      <div class="sc-tablist-wrap">
+        <div class="sc-tablist" role="tablist" aria-label={fa ? 'انتخاب صفحه اپلیکیشن' : 'Select app screen'}>
+          {items.map((item, i) => (
+            <button
+              type="button"
+              role="tab"
+              id={`sc-tab-${item.id}`}
+              aria-controls={`sc-panel-${item.id}`}
+              aria-selected={i === 0 ? 'true' : 'false'}
+              tabindex={i === 0 ? 0 : -1}
+              class:list={['sc-tab', i === 0 && 'is-active']}
+              data-sc-tab={i}
+            >
+              <span class="sc-tab-num">{num(lang, String(i + 1).padStart(2, '0'))}</span>
+              <span class="sc-tab-label">{item.tab}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div class="sc-grid">
+      <!-- Visual 3-phone spatial deck -->
+      <div class="sc-stage">
+        <div class="sc-halo" aria-hidden="true"></div>
+        <div class="sc-deck">
+          {items.map((item, i) => {
+            const initialPos = i === 0 ? 'active' : i === 1 ? 'next' : i === items.length - 1 ? 'prev' : 'back';
+            const clickable = initialPos === 'prev' || initialPos === 'next';
+            return (
+              <div class="sc-card" data-sc-card={i} data-pos={initialPos}>
+                <Phone width={302}>
+                  <Screen kind={item.screen} lang={lang} eager={i === 0} />
+                </Phone>
+                <button
+                  type="button"
+                  class="sc-pick"
+                  data-sc-pick
+                  disabled={!clickable}
+                  tabindex={clickable ? 0 : -1}
+                  aria-hidden={clickable ? 'false' : 'true'}
+                  aria-label={fa ? `نمایش ${item.tab}` : `Show ${item.tab}`}
+                >
+                  <span class="sr">{item.tab}</span>
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <!-- Active panel details -->
+      <div class="sc-info">
+        {items.map((item, i) => (
+          <div
+            role="tabpanel"
+            id={`sc-panel-${item.id}`}
+            aria-labelledby={`sc-tab-${item.id}`}
+            hidden={i !== 0}
+            class:list={['sc-panel', i === 0 && 'is-active']}
+            data-sc-panel={i}
+          >
+            <div class="sc-meta">
+              <span class="sc-index">{num(lang, String(i + 1).padStart(2, '0'))} / {num(lang, String(items.length).padStart(2, '0'))}</span>
+              <span aria-hidden="true">·</span>
+              <span>{item.kicker}</span>
+            </div>
+            <h3 class="sc-title">{item.title}</h3>
+            <p class="sc-summary">{item.summary}</p>
+            <ul class="check-list sc-list">
+              {item.points.map((pt) => <li>{pt}</li>)}
+            </ul>
+            <div class="sc-actions">
+              <a class="btn btn-sm" href={item.ctaHref}>
+                {item.ctaLabel}
+                <Icon name="arrow" size={17} class="flip" />
+              </a>
+            </div>
+          </div>
+        ))}
+
+        <div class="sc-controls">
+          <button
+            type="button"
+            class="sc-nav-btn glass"
+            data-sc-prev
+            aria-label={fa ? 'نمای قبلی' : 'Previous screen'}
+          >
+            <Icon name="arrow" size={18} class={fa ? '' : 'flip-en'} />
+          </button>
+          <button
+            type="button"
+            class="sc-nav-btn glass"
+            data-sc-next
+            aria-label={fa ? 'نمای بعدی' : 'Next screen'}
+          >
+            <Icon name="arrow" size={18} class={fa ? 'flip' : ''} />
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/showcase';
+</script>
+
+<style>
+  .showcase {
+    overflow: clip;
+    padding-block: clamp(76px, 8vw, 116px);
+  }
+
+  .sc-header {
+    display: grid;
+    gap: 22px;
+    margin-bottom: clamp(28px, 4vw, 44px);
+    min-width: 0;
+  }
+  .sc-head-copy {
+    display: grid;
+    gap: 14px;
+    max-width: 760px;
+    min-width: 0;
+  }
+  .sc-head-copy .h2 {
+    text-wrap: balance;
+  }
+
+  .sc-tablist-wrap {
+    display: flex;
+    justify-content: flex-start;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .sc-tablist {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.045);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+    max-width: 100%;
+  }
+  .sc-tab {
+    appearance: none;
+    border: 0;
+    background-color: transparent;
+    color: rgba(245, 243, 241, 0.7);
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-size: 0.92rem;
+    font-weight: 750;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    min-height: 44px;
+    min-width: 0;
+    transition: color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+  }
+  .sc-tab:hover {
+    color: #fff;
+    background-color: rgba(255, 255, 255, 0.08);
+  }
+  .sc-tab.is-active,
+  .sc-tab.is-active:hover,
+  .sc-tab[aria-selected='true'],
+  .sc-tab[aria-selected='true']:hover {
+    background-color: #d0051f;
+    color: #fff;
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.3), 0 10px 26px -10px rgba(208, 5, 31, 0.75);
+  }
+  .sc-tab-num {
+    font-size: 0.78rem;
+    font-weight: 800;
+    opacity: 0.65;
+    font-variant-numeric: tabular-nums;
+    flex: none;
+  }
+  .sc-tab.is-active .sc-tab-num {
+    opacity: 0.92;
+  }
+  .sc-tab-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sc-grid {
+    display: grid;
+    grid-template-columns: 1.06fr 0.94fr;
+    gap: clamp(32px, 5vw, 72px);
+    align-items: center;
+    min-width: 0;
+  }
+
+  /* 3-phone spatial fan deck */
+  .sc-stage {
+    position: relative;
+    min-height: 590px;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+  }
+  .sc-halo {
+    position: absolute;
+    width: min(440px, 86%);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      rgba(208, 5, 31, 0.34) 0%,
+      rgba(170, 24, 26, 0.14) 44%,
+      rgba(7, 7, 9, 0) 74%
+    );
+    pointer-events: none;
+  }
+  .sc-deck {
+    position: relative;
+    width: 288px;
+    height: 586px;
+    display: grid;
+    place-items: center;
+  }
+  .sc-deck :global(.phone) {
+    --w: 288px !important;
+  }
+  .sc-card {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    transition:
+      transform 0.55s var(--ease),
+      opacity 0.45s var(--ease),
+      filter 0.45s var(--ease);
+    will-change: transform, opacity;
+  }
+  .sc-card[data-pos='active'] {
+    z-index: 3;
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: none;
+  }
+  .sc-card[data-pos='prev'] {
+    z-index: 2;
+    opacity: 0.44;
+    transform: translate3d(-58%, 22px, 0) scale(0.77) rotate(-7deg);
+    filter: saturate(0.85);
+  }
+  .sc-card[data-pos='next'] {
+    z-index: 2;
+    opacity: 0.44;
+    transform: translate3d(58%, 22px, 0) scale(0.77) rotate(7deg);
+    filter: saturate(0.85);
+  }
+  html[dir='rtl'] .sc-card[data-pos='prev'] {
+    transform: translate3d(58%, 22px, 0) scale(0.77) rotate(7deg);
+  }
+  html[dir='rtl'] .sc-card[data-pos='next'] {
+    transform: translate3d(-58%, 22px, 0) scale(0.77) rotate(-7deg);
+  }
+  .sc-card[data-pos='prev']:hover,
+  .sc-card[data-pos='next']:hover {
+    opacity: 0.82;
+    filter: none;
+  }
+  .sc-card[data-pos='back'] {
+    z-index: 1;
+    opacity: 0;
+    transform: translate3d(0, 32px, 0) scale(0.68);
+    pointer-events: none;
+  }
+
+  .sc-pick {
+    position: absolute;
+    inset: 0;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    border-radius: 48px;
+    cursor: pointer;
+    z-index: 4;
+  }
+  .sc-pick:disabled {
+    pointer-events: none;
+    cursor: default;
+  }
+
+  /* Info column */
+  .sc-info {
+    display: grid;
+    gap: 24px;
+    align-content: center;
+    min-width: 0;
+  }
+  .sc-panel {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+    animation: scFadeIn 0.3s var(--ease);
+  }
+  .sc-panel[hidden] {
+    display: none;
+  }
+  @keyframes scFadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .sc-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .sc-index {
+    color: var(--red);
+    font-weight: 850;
+    font-variant-numeric: tabular-nums;
+  }
+  .sc-title {
+    font-size: clamp(1.6rem, 2.7vw, 2.25rem);
+    font-weight: 900;
+    line-height: 1.28;
+    text-wrap: balance;
+    color: var(--fg);
+  }
+  .sc-summary {
+    margin: 0;
+    font-size: 1.02rem;
+    color: var(--muted);
+    max-width: 52ch;
+  }
+  .sc-list {
+    margin-top: 6px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    gap: 12px;
+  }
+  .sc-list li {
+    color: rgba(245, 243, 241, 0.86);
+    font-size: 0.95rem;
+  }
+  .sc-actions {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .sc-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  .sc-nav-btn {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 0;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    color: var(--fg);
+    transition: background-color 0.2s var(--ease), color 0.2s var(--ease), transform 0.2s var(--ease);
+  }
+  .sc-nav-btn:hover {
+    background: var(--red);
+    color: #fff;
+    transform: translateY(-2px);
+  }
+  .flip-en {
+    scale: -1 1;
+  }
+
+  @media (max-width: 1120px) {
+    .sc-card[data-pos='prev'] {
+      transform: translate3d(-44%, 20px, 0) scale(0.74) rotate(-6deg);
+    }
+    .sc-card[data-pos='next'] {
+      transform: translate3d(44%, 20px, 0) scale(0.74) rotate(6deg);
+    }
+    html[dir='rtl'] .sc-card[data-pos='prev'] {
+      transform: translate3d(44%, 20px, 0) scale(0.74) rotate(6deg);
+    }
+    html[dir='rtl'] .sc-card[data-pos='next'] {
+      transform: translate3d(-44%, 20px, 0) scale(0.74) rotate(-6deg);
+    }
+  }
+
+  @media (max-width: 920px) {
+    .sc-grid {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+    .sc-stage {
+      min-height: 520px;
+      overflow: clip;
+      width: 100%;
+    }
+    .sc-deck {
+      width: 256px;
+      height: 522px;
+    }
+    .sc-deck :global(.phone) {
+      --w: 256px !important;
+    }
+    .sc-card[data-pos='prev'],
+    .sc-card[data-pos='next'],
+    html[dir='rtl'] .sc-card[data-pos='prev'],
+    html[dir='rtl'] .sc-card[data-pos='next'] {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(0, 20px, 0) scale(0.84);
+    }
+    .sc-tablist {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px;
+      padding: 5px;
+    }
+    .sc-tab {
+      justify-content: center;
+      padding: 10px 8px;
+      gap: 6px;
+      font-size: 0.78rem;
+      width: 100%;
+    }
+  }
+</style>

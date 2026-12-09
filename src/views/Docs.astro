@@ -10,7 +10,7 @@ const { lang } = Astro.props;
 const fa = lang === 'fa';
 const title = fa ? 'مستندات API نیلیکس؛ اتصال انبار، حسابداری و CRM' : 'nilix API reference: connect warehouse, accounting and CRM';
 const description = fa
-  ? 'مرجع REST API نیلیکس برای شرکا: احراز هویت با کلید API، کالا، موجودی، سفارش، فاکتور، مشتری، ورود و خروج اکسل و وبهوک‌ها، با نمونه‌کد.'
+  ? 'مرجع REST API نیلیکس برای شرکا: احراز هویت با کلید API، کالا، موجودی، سفارش، فاکتور، مشتری، ورود و خروج اکسل و web hook، با نمونه‌کد.'
   : 'The nilix partner REST API: API-key auth, products, inventory, orders, invoices, customers, Excel import/export and webhooks, with code samples.';
 
 const curl = `curl ${API_BASE}/orders?status=delivered \\
@@ -81,7 +81,7 @@ const toc = [
   { id: 'conventions', t: fa ? 'قواعد کلی' : 'Conventions' },
   { id: 'errors', t: fa ? 'خطاها' : 'Errors' },
   ...GROUPS.map((g) => ({ id: g.id, t: L(lang, g.title), sub: g.endpoints.map((e) => ({ id: e.id, t: L(lang, e.title), m: e.method })) })),
-  { id: 'webhooks', t: fa ? 'وبهوک‌ها' : 'Webhooks' },
+  { id: 'webhooks', t: fa ? 'web hook' : 'Webhooks' },
   { id: 'changelog', t: fa ? 'تغییرات' : 'Changelog' },
 ];
 
@@ -144,7 +144,7 @@ const techArticle = {
           <li>{fa ? 'سفارش‌ها را تأیید کنید و وضعیت ارسال را ثبت کنید؛' : 'confirm orders and record shipping;'}</li>
           <li>{fa ? 'فاکتورها و دریافتی‌ها را به حسابداری ببرید؛' : 'take invoices and payments into your books;'}</li>
           <li>{fa ? 'مشتریان و سابقه‌ی خرید را با CRM هماهنگ نگه دارید؛' : 'keep customers and purchase history aligned with your CRM;'}</li>
-          <li>{fa ? 'با وبهوک، لحظه‌ی ثبت یا تحویل سفارش خبردار شوید.' : 'hear about new and delivered orders instantly through webhooks.'}</li>
+          <li>{fa ? 'با web hook، لحظه‌ی ثبت یا تحویل سفارش خبردار شوید.' : 'hear about new and delivered orders instantly through webhooks.'}</li>
         </ul>
         <p>{fa ? 'اگر برنامه‌نویس ندارید، همین داده‌ها را با فایل اکسل از پنل شرکت پخش هم می‌توانید وارد یا خارج کنید (بخش ' : 'No developer? The same data moves through Excel files in the distributor panel (see '}<a href="#files">{fa ? 'ورود و خروج با فایل' : 'File import & export'}</a>{fa ? ').' : ').'}</p>
       </section>
@@ -221,7 +221,7 @@ const techArticle = {
       ))}
 
       <section id="webhooks" class="doc-sec">
-        <h2>{fa ? 'وبهوک‌ها' : 'Webhooks'}</h2>
+        <h2>{fa ? 'web hook' : 'Webhooks'}</h2>
         <p>{fa ? 'به‌جای پرس‌وجوی مداوم، آدرسی از سیستم خودتان ثبت کنید تا نیلیکس رویدادها را همان لحظه به آن بفرستد.' : 'Instead of polling, register an endpoint on your system and nilix will post events to it as they happen.'}</p>
         <pre class="code"><code set:html={highlight(registerHook)} /></pre>
         <h3>{fa ? 'رویدادها' : 'Events'}</h3>
@@ -231,7 +231,7 @@ const techArticle = {
         <h3>{fa ? 'نمونه‌ی ارسال' : 'Example delivery'}</h3>
         <pre class="code"><code set:html={highlight(webhookPayload)} /></pre>
         <h3>{fa ? 'بررسی امضا' : 'Verifying the signature'}</h3>
-        <p>{fa ? 'هر ارسال با کلید مخفی وبهوک شما امضا می‌شود (HMAC-SHA256 روی «زمان.بدنه»). ارسال‌هایی را که امضای درست ندارند یا بیش از پنج دقیقه قدیمی‌اند رد کنید.' : 'Each delivery is signed with your webhook secret (HMAC-SHA256 over "timestamp.body"). Reject anything with a bad signature or older than five minutes.'}</p>
+        <p>{fa ? 'هر ارسال با کلید مخفی web hook شما امضا می‌شود (HMAC-SHA256 روی «زمان.بدنه»). ارسال‌هایی را که امضای درست ندارند یا بیش از پنج دقیقه قدیمی‌اند رد کنید.' : 'Each delivery is signed with your webhook secret (HMAC-SHA256 over "timestamp.body"). Reject anything with a bad signature or older than five minutes.'}</p>
         <pre class="code"><code set:html={highlight(verify)} /></pre>
         <h3>{fa ? 'تلاش دوباره' : 'Retries'}</h3>
         <p>{fa ? 'اگر سیستم شما ظرف ۱۰ ثانیه کد 2xx برنگرداند، ارسال تا ۲۴ ساعت با فاصله‌ی رو به افزایش تکرار می‌شود. ممکن است یک رویداد دو بار برسد؛ با id رویداد تکراری‌ها را کنار بگذارید.' : 'If your system does not answer 2xx within 10 seconds, delivery is retried with growing gaps for 24 hours. An event can arrive twice; use its id to drop duplicates.'}</p>
@@ -241,7 +241,7 @@ const techArticle = {
         <h2>{fa ? 'تغییرات' : 'Changelog'}</h2>
         <table>
           <tbody>
-            <tr><td class="ltr">2026-11</td><td>{fa ? 'انتشار پیش‌نمایش v1: کالا، موجودی، سفارش، فاکتور، مشتری، فایل و وبهوک.' : 'v1 preview: products, inventory, orders, invoices, customers, files and webhooks.'}</td></tr>
+            <tr><td class="ltr">2026-11</td><td>{fa ? 'انتشار پیش‌نمایش v1: کالا، موجودی، سفارش، فاکتور، مشتری، فایل و web hook.' : 'v1 preview: products, inventory, orders, invoices, customers, files and webhooks.'}</td></tr>
           </tbody>
         </table>
         <p>{fa ? 'سؤال یا نیاز به اتصال اختصاصی دارید؟ ' : 'Questions or need a custom connector? '}<a href={href(lang, '/contact?topic=api')}>{fa ? 'با تیم فنی در تماس باشید' : 'Talk to our team'}</a>.</p>

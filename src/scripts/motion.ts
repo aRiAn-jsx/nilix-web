@@ -68,6 +68,33 @@ if (motion) {
     });
   });
 
+  // ---- role 3D artworks: springy rise onto the card floor when the section enters view
+  document.querySelectorAll<HTMLElement>('[data-roles-section]').forEach((section) => {
+    const arts = Array.from(section.querySelectorAll<HTMLElement>('[data-role-art]'));
+    if (!arts.length) return;
+    arts.forEach((art, i) => {
+      gsap.set(art, {
+        opacity: 0,
+        y: 56,
+        scale: 0.84,
+        rotation: i % 2 === 0 ? -4 : 4,
+        filter: 'blur(5px)',
+      });
+    });
+    gsap.to(arts, {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      rotation: 0,
+      filter: 'blur(0px)',
+      duration: 0.95,
+      ease: 'back.out(1.4)',
+      stagger: 0.12,
+      clearProps: 'transform,filter',
+      scrollTrigger: { trigger: section, start: 'top 76%', once: true },
+    });
+  });
+
   // ---- parallax
   gsap.utils.toArray<HTMLElement>('[data-parallax]').forEach((el) => {
     const k = parseFloat(el.dataset.parallax || '0.2');
@@ -97,16 +124,6 @@ if (motion) {
     const words = hero.querySelectorAll<HTMLElement>('[data-word]');
     gsap.from(words, { yPercent: 110, opacity: 0, duration: 1.2, ease: 'expo.out', stagger: 0.07, delay: 0.1 });
     gsap.from(hero.querySelectorAll('[data-hero-in]'), { y: 30, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: 0.1, delay: 0.45 });
-    const phone = hero.querySelector<HTMLElement>('[data-hero-phone]');
-    if (phone) {
-      gsap.from(phone, { y: 140, rotate: rtl ? -8 : 8, opacity: 0, duration: 1.6, ease: 'expo.out', delay: 0.25 });
-      mm.add('(min-width: 900px)', () => {
-        gsap.to(phone, {
-          y: -60, rotateX: 18, rotateY: rtl ? 14 : -14, scale: 0.86, ease: 'none',
-          scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.6 },
-        });
-      });
-    }
     gsap.utils.toArray<HTMLElement>(hero.querySelectorAll('[data-float]')).forEach((el, i) => {
       gsap.to(el, { y: i % 2 ? -14 : 14, duration: 2.6 + i * 0.4, ease: 'sine.inOut', yoyo: true, repeat: -1 });
       gsap.to(el, {
@@ -115,7 +132,11 @@ if (motion) {
       });
     });
     const head = hero.querySelector<HTMLElement>('[data-hero-head]');
-    if (head) gsap.to(head, { y: -80, opacity: 0.2, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+    if (head) {
+      mm.add('(min-width: 981px)', () => {
+        gsap.to(head, { y: -80, opacity: 0.2, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+      });
+    }
   }
 
   // ---- marquee speed follows scroll velocity
@@ -211,15 +232,40 @@ if (motion) {
     });
   }
 
-  // ---- hero order tracker: steps light up one after another
+  // ---- hero order tracker: steps light up one after another & respond to clicks
   document.querySelectorAll<HTMLElement>('[data-ticker]').forEach((box) => {
     const items = box.querySelectorAll('li');
     let i = 0;
-    setInterval(() => {
-      i = (i + 1) % items.length;
-      items.forEach((li, j) => { li.classList.toggle('on', j === i); li.classList.toggle('done', j < i); });
-    }, 1800);
+    const setStep = (idx: number) => {
+      i = idx;
+      box.style.setProperty('--step', String(i));
+      items.forEach((li, j) => {
+        li.classList.toggle('on', j === i);
+        li.classList.toggle('done', j < i);
+      });
+    };
+    setStep(0);
+    let timer = window.setInterval(() => setStep((i + 1) % items.length), 2200);
+    items.forEach((li, idx) => {
+      const btn = li.querySelector<HTMLButtonElement>('[data-ticker-btn]');
+      btn?.addEventListener('click', () => {
+        setStep(idx);
+        window.clearInterval(timer);
+        timer = window.setInterval(() => setStep((i + 1) % items.length), 3200);
+      });
+    });
   });
+
+  // ---- hero stage glass specular light follows pointer
+  if (matchMedia('(pointer: fine)').matches) {
+    document.querySelectorAll<HTMLElement>('[data-stage] .stage-glass').forEach((glass) => {
+      glass.addEventListener('pointermove', (e) => {
+        const r = glass.getBoundingClientRect();
+        glass.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`);
+        glass.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
+      });
+    });
+  }
 
   // ---- statement: words light up as you read down
   gsap.utils.toArray<HTMLElement>('[data-words]').forEach((p) => {
@@ -253,3 +299,22 @@ if (motion) {
     story.querySelector('[data-story-step]')?.classList.add('on');
   });
 }
+
+// ---- subtle top-edge scroll progress hairline (always active, GPU-composited)
+const progBar = document.querySelector<HTMLElement>('[data-scroll-prog]');
+if (progBar) {
+  let rafId = 0;
+  const paintProg = () => {
+    rafId = 0;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    progBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+  };
+  const queueProg = () => {
+    if (!rafId) rafId = requestAnimationFrame(paintProg);
+  };
+  window.addEventListener('scroll', queueProg, { passive: true });
+  window.addEventListener('resize', queueProg, { passive: true });
+  paintProg();
+}
+

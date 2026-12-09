@@ -12,7 +12,7 @@ const year = new Date().getFullYear();
   <div class="wrap">
     <div class="ftr-top">
       <div class="ftr-about">
-        <a class="logo" href={href(lang, '/')}><img src="/favicon.svg" alt="" width="38" height="38" /><span>{lang === 'fa' ? 'نیلیکس' : 'nilix'}</span></a>
+        <a class="logo" href={href(lang, '/')}><img src="/assets/aistudio/logonilix_c6d1a922.webp" alt="" width="38" height="38" /><span>{lang === 'fa' ? 'نیلیکس' : 'nilix'}</span></a>
         <p>{t(lang, 'footerAbout')}</p>
         <address class="ftr-contact" style="font-style:normal">
           <a href={`tel:${c.phoneIntl}`} class="ltr" style="justify-self:start">{lang === 'fa' ? c.phoneFa : c.phoneEn}</a>
@@ -36,6 +36,5 @@ const year = new Date().getFullYear();
         <a href={href(lang === 'fa' ? 'en' : 'fa', '/')} style="text-decoration:none" lang={lang === 'fa' ? 'en' : 'fa'}>{t(lang, 'langSwitch')}</a>
       </span>
     </div>
-    <div class="ftr-word" aria-hidden="true">nilix</div>
   </div>
 </footer>
